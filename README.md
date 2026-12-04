@@ -160,12 +160,16 @@ copy the printed env into Vercel (root directory `web`), and verify the flow end
 - Testnet only, not audited. Protocols are mocks; real integrations would replace `MockRiskProtocol` with
   subscriptions to real protocols' own pause / emergency events.
 - Sentra reacts to signals a protocol publishes. It cannot prevent exploits or guarantee recovery.
-- Activity older than `NEXT_PUBLIC_LOG_LOOKBACK_BLOCKS` is not scanned for the vault transaction list (rule and
-  incident history read contract state and are unaffected). A larger history would use a log-friendly RPC provider
-  or a static indexer output, not a database.
+- The vault transaction list is read from event logs, scanned from the vault's deploy block in 50,000-block windows
+  and then only for new blocks on each refresh. Rule and incident history read contract state. A very long history
+  would use a log-friendly RPC provider or a static indexer output, not a database.
 - The monitor tracks at most 64 armed rules per protocol (enforced in both contracts).
 - On testnet, "main" and "safe" are two balances inside the vault: the protective action proves the trigger path and
   its timing, but no funds sit in an external protocol. Production would need a per-protocol adapter that withdraws
   the user's position.
 - The monitor learns about rules from the vault's events. If it runs out of lREACT it stops receiving events, and
   there is no on-chain resync. Keep it funded; each signal reaction costs about 0.022 lREACT on Lasna.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE). The libraries under `contracts/lib` are git submodules under their own licences.

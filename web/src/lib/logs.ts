@@ -8,17 +8,22 @@ type Args = {
   args?: Record<string, unknown>;
   fromBlock: bigint;
   toBlock?: bigint;
+  /** Blocks per request. Defaults to NEXT_PUBLIC_LOG_BLOCK_RANGE. */
+  step?: bigint;
 };
 
 /**
  * eth_getLogs in fixed-size windows, newest first, so public RPC range limits are respected.
- * History older than NEXT_PUBLIC_LOG_LOOKBACK_BLOCKS is not scanned.
+ * With a known starting block (such as a contract's deploy block) everything from there is scanned. Only when the
+ * start is unknown (0) is the scan capped at NEXT_PUBLIC_LOG_LOOKBACK_BLOCKS. A block count is not a duration: on
+ * Base Sepolia (0.2 s blocks) 400,000 blocks is about 22 hours, so it must never stand in for "recent history".
  */
-export async function getLogsChunked({ client, address, event, args, fromBlock, toBlock }: Args): Promise<Log[]> {
+export async function getLogsChunked({ client, address, event, args, fromBlock, toBlock, step: stepArg }: Args): Promise<Log[]> {
   const latest = toBlock ?? (await client.getBlockNumber());
-  const floor = latest > env.logLookback ? latest - env.logLookback : 0n;
+  const floor = fromBlock > 0n ? 0n : latest > env.logLookback ? latest - env.logLookback : 0n;
   const start = fromBlock > floor ? fromBlock : floor;
-  const step = env.logBlockRange;
+  if (start > latest) return [];
+  const step = stepArg ?? env.logBlockRange;
   const windows: [bigint, bigint][] = [];
   for (let hi = latest; hi >= start; hi -= step) {
     const lo = hi - step + 1n > start ? hi - step + 1n : start;
