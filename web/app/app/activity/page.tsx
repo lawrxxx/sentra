@@ -98,6 +98,11 @@ function Feed() {
           { value: "money", label: "Money" },
         ]}
       />
+      {timeline.historyUnavailable && (
+        <p className="mt-4 text-s text-muted">
+          Money you added, moved or withdrew can&apos;t be loaded right now, so only protection events are shown. Sentra keeps trying.
+        </p>
+      )}
       <div className="mt-6">
         {entries.length === 0 ? (
           <Empty title={filter === "money" ? "No money moves yet" : "No protection events yet"}>

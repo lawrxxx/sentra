@@ -10,6 +10,14 @@ Define your exit before you need it.
 
 ---
 
+## Every Second Counts: measured
+
+15 out of 15 live runs: a guardian's "exploit reported" or "emergency mode" signal on Unichain Sepolia was picked up by
+Sentra's reactive contract on Reactive Lasna in the same second, by block clocks. The vault on Base Sepolia moved the
+user's funds to their safe balance **1–2 s after the origin event** (median 1 s, block timestamps, ±1–2 s resolution).
+Every hash is in [docs/EVIDENCE.md](docs/EVIDENCE.md). The scenario, the audit, the comparison and the remaining
+gaps are in [docs/TRACK.md](docs/TRACK.md).
+
 ## How it works
 
 ```
@@ -89,10 +97,11 @@ cd contracts
 forge test
 ```
 
-31 tests cover the full event → monitor → callback → vault flow (with a mock system contract and callback proxy that
+32 tests cover the full event → monitor → callback → vault flow (with a mock system contract and callback proxy that
 inject the sender like Reactive Network does), authentication of both entry points, forged event ids, look-alike
 origins, duplicate signals, replayed callbacks, redispatch, share / rule / vault limits, deadlines, expiry,
-retroactive rules, mirror lag, transfer failure and recovery, batching, and the origin protocol's access control.
+retroactive rules, mirror lag, transfer failure and recovery, batching, the worst-case gas against Reactive's
+900k reactive transaction cap and the callback gas limit, and the origin protocol's access control.
 
 ## Web app
 
@@ -130,3 +139,8 @@ copy the printed env into Vercel (root directory `web`), and verify the flow end
   incident history read contract state and are unaffected). A larger history would use a log-friendly RPC provider
   or a static indexer output, not a database.
 - The monitor tracks at most 64 armed rules per protocol (enforced in both contracts).
+- On testnet, "main" and "safe" are two balances inside the vault: the protective action proves the trigger path and
+  its timing, but no funds sit in an external protocol. Production would need a per-protocol adapter that withdraws
+  the user's position.
+- The monitor learns about rules from the vault's events. If it runs out of lREACT it stops receiving events, and
+  there is no on-chain resync. Keep it funded; each signal reaction costs about 0.022 lREACT on Lasna.

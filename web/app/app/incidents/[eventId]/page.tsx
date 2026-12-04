@@ -300,14 +300,17 @@ function IncidentDetail() {
 function Speed({ inc }: { inc: Incident }) {
   const done = inc.stage === "completed" ? inc.execution!.executedAt : undefined;
   if (!inc.dispatch || !done) return null;
-  const noticed = Math.max(0, inc.dispatch.handledAt - inc.signal.timestamp);
-  const acted = Math.max(0, done - inc.dispatch.handledAt);
+  // Each network keeps its own clock, so Reactive's block can be stamped a second before the origin block. Clamp at
+  // zero and take the vault hop from the total, so the hops always add up to the total shown.
   const total = Math.max(0, done - inc.signal.timestamp);
+  const noticed = Math.min(total, Math.max(0, inc.dispatch.handledAt - inc.signal.timestamp));
+  const acted = total - noticed;
   const secs = (n: number) => (n === 1 ? "1 second" : `${n} seconds`);
+  const later = (n: number) => (n === 0 ? "Within the same second" : `${secs(n)} later`);
   const hops = [
     { label: "Warning raised", where: networks[originChain.id].name, value: formatTime(inc.signal.timestamp) },
-    { label: "Sentra noticed it", where: networks[reactiveChain.id].name, value: `${secs(noticed)} later` },
-    { label: "Your vault acted", where: networks[vaultChain.id].name, value: `${secs(acted)} later` },
+    { label: "Sentra noticed it", where: networks[reactiveChain.id].name, value: later(noticed) },
+    { label: "Your vault acted", where: networks[vaultChain.id].name, value: later(acted) },
   ];
   return (
     <section aria-labelledby="speed" className="rounded-md bg-card px-5 py-5 sm:px-6">

@@ -155,15 +155,19 @@ export function useTimeline(account?: Address) {
   const incidents = useIncidents(account);
   const history = useVaultHistory(account);
   const protocols = useProtocols();
+  // Money history comes from log scans, which some RPCs limit. If it fails, still show protection events (read from
+  // contract state) and say that money movements are missing, rather than showing nothing.
+  const historyUnavailable = Boolean(history.error) && !history.data;
   const entries =
-    incidents.data && history.data
-      ? buildTimeline({ incidents: incidents.data, rules: incidents.rules.data ?? [], txs: history.data, protocols: protocols.data })
+    incidents.data && (history.data || historyUnavailable)
+      ? buildTimeline({ incidents: incidents.data, rules: incidents.rules.data ?? [], txs: history.data ?? [], protocols: protocols.data })
       : undefined;
   return {
     entries,
     incidents,
-    isLoading: incidents.isLoading || history.isLoading,
-    error: incidents.error ?? history.error,
+    historyUnavailable,
+    isLoading: incidents.isLoading || (history.isLoading && !historyUnavailable),
+    error: incidents.error,
   };
 }
 

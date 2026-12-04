@@ -73,7 +73,8 @@ forge verify-contract --chain-id 84532 $VAULT src/SentraVault.sol:SentraVault --
 
 1. Import the repository in Vercel and set **Root Directory** to `web`. Framework: Next.js (detected).
 2. Add the variables from `web/.env.deployment` (all `NEXT_PUBLIC_*`).
-3. Optional: set `RPC_UNICHAIN_SEPOLIA`, `RPC_REACTIVE_LASNA`, `RPC_BASE_SEPOLIA` to provider URLs. They are only
+3. Optional but recommended: set `RPC_UNICHAIN_SEPOLIA`, `RPC_REACTIVE_LASNA`, `RPC_BASE_SEPOLIA` to provider URLs. Without
+   `RPC_BASE_SEPOLIA`, reads use publicnode, then `sepolia.base.org`, which limits `eth_getLogs` to 200 blocks. They are only
    used server-side by `/api/rpc/[chainId]`. With a provider that allows wide log ranges, raise
    `NEXT_PUBLIC_LOG_BLOCK_RANGE`.
 4. Never set `NEXT_PUBLIC_DEV_MOCK_ACCOUNT` or `DEV_ALLOW_LOCAL_SIGNING` in Vercel (they are ignored in production
@@ -94,7 +95,20 @@ With a wallet holding a little Base Sepolia and Unichain Sepolia ETH:
 6. Failure states: set `maxCallbackDelay` low or drain the vault's callback balance to see *failed* /
    *did not arrive in time* and the recovery actions.
 
-Record the transaction hashes from the incident page in `deployments/testnet.json` or the README as proof.
+### Measure it with real transactions
+
+`scripts/measure-latency.mjs` raises real signals and follows each through all three chains. It records the
+transaction hashes, block numbers, block timestamps, gas and the wall-clock time at which each step became visible.
+It writes `deployments/latency/<time>.json` and rewrites `docs/EVIDENCE.md`. Failed attempts are recorded too.
+
+- **GitHub Actions**: Actions → *Measure latency* → Run workflow (runs, kind 0/1/2, protocol slug). It uses the
+  `PRIVATE_KEY` secret and commits the results.
+- **Locally**: `PRIVATE_KEY=0x... node scripts/measure-latency.mjs --runs 5 --kind 2 --protocol harbor-lend` (needs
+  `npm ci` in `web` for viem). With `--trace <unichain tx hash>` it traces an existing signal without a key.
+
+The key must be a guardian on the protocol (the deployer is), or public demo mode must be on, in which case runs wait
+out the cooldown. The script makes its own setup: a 100% safe-balance rule, test tokens, and moving safe funds back
+to main between runs. Each signal reaction costs the monitor about 0.022 lREACT, so check its balance first.
 
 ### Troubleshooting
 

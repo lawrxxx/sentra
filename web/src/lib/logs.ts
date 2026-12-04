@@ -27,18 +27,39 @@ export async function getLogsChunked({ client, address, event, args, fromBlock, 
   }
   const results: Log[] = [];
   const concurrency = 4;
+  const fetchWindow = async (lo: bigint, hi: bigint): Promise<Log[]> => {
+    try {
+      return (await client.getLogs({ address, event, args: args as never, fromBlock: lo, toBlock: hi } as never)) as Log[];
+    } catch (e) {
+      // Some RPCs cap the block range and say by how much ("limited to a 200 range", "greater than 1000 max").
+      // Split the window to fit, within reason, instead of failing the whole history.
+      const limit = rangeLimit(e);
+      if (!limit || limit >= hi - lo + 1n || (hi - lo + 1n) / limit > MAX_SPLIT) throw e;
+      const parts: Log[] = [];
+      for (let a = lo; a <= hi; a += limit) {
+        const b = a + limit - 1n > hi ? hi : a + limit - 1n;
+        parts.push(...((await client.getLogs({ address, event, args: args as never, fromBlock: a, toBlock: b } as never)) as Log[]));
+      }
+      return parts;
+    }
+  };
   for (let i = 0; i < windows.length; i += concurrency) {
     const slice = windows.slice(i, i + concurrency);
-    const parts = await Promise.all(
-      slice.map(([lo, hi]) =>
-        client.getLogs({ address, event, args: args as never, fromBlock: lo, toBlock: hi } as never) as Promise<Log[]>,
-      ),
-    );
+    const parts = await Promise.all(slice.map(([lo, hi]) => fetchWindow(lo, hi)));
     parts.forEach((p) => results.push(...p));
   }
   return results.sort((a, b) =>
     a.blockNumber === b.blockNumber ? Number(b.logIndex! - a.logIndex!) : Number(b.blockNumber! - a.blockNumber!),
   );
+}
+
+const MAX_SPLIT = 50n;
+
+function rangeLimit(e: unknown): bigint | undefined {
+  const text = String((e as { details?: string; message?: string })?.details ?? "") + " " + String((e as Error)?.message ?? e);
+  const m = text.match(/limited to an? (\d+)|greater than (\d+) max|ranges over (\d+)|max(?:imum)? (?:block )?range (?:of |is )?(\d+)/i);
+  const n = m && (m[1] ?? m[2] ?? m[3] ?? m[4]);
+  return n ? BigInt(n) : undefined;
 }
 
 /** Logs from a single known block: used to find the transaction behind an on-chain record. */

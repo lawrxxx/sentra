@@ -13,7 +13,7 @@ export function client(chainId: SupportedChainId): PublicClient {
   let c = cache.get(chainId);
   if (!c) {
     const chain = chains.find((x) => x.id === chainId)!;
-    c = createPublicClient({ chain, transport: http(rpcUrl(chainId), { batch: { batchSize: 50, wait: 16 } }) }) as PublicClient;
+    c = createPublicClient({ chain, transport: http(rpcUrl(chainId), { batch: { batchSize: 20, wait: 16 }, retryCount: 4, retryDelay: 500 }) }) as PublicClient;
     cache.set(chainId, c);
   }
   return c;
