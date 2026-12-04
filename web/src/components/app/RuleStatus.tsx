@@ -1,5 +1,5 @@
 import type { Rule } from "@/hooks/useSentra";
-import { Mark } from "./States";
+import { StatusIcon, type Tone } from "./States";
 
 export type RuleState = "active" | "pending" | "inactive" | "unknown" | "expired";
 
@@ -10,35 +10,30 @@ export function ruleState(rule: Rule, now = Date.now() / 1000): RuleState {
   return rule.tracked ? "active" : "pending";
 }
 
-const copy: Record<RuleState, { label: string; explanation: string; tone: "guard" | "ink" | "ash" }> = {
-  active: {
-    label: "Active",
-    explanation: "Sentra's monitor has confirmed it is watching for this rule.",
-    tone: "guard",
-  },
+export const RULE_STATE_COPY: Record<RuleState, { label: string; explanation: string; tone: Tone }> = {
+  active: { label: "Watching", explanation: "Sentra is keeping an eye on things for this protection.", tone: "good" },
   pending: {
-    label: "Pending",
-    explanation: "Saved in your vault. Waiting for Sentra's monitor to confirm it is watching. This usually takes under a minute.",
-    tone: "ink",
+    label: "Getting ready",
+    explanation: "Your protection is saved. Sentra is getting ready to watch, which usually takes a minute or two.",
+    tone: "working",
   },
-  inactive: { label: "Off", explanation: "This rule has been turned off and will not act.", tone: "ash" },
-  expired: { label: "Expired", explanation: "The end date on this rule has passed. It will not act on new events.", tone: "ash" },
+  inactive: { label: "Off", explanation: "This protection is turned off and won't move anything.", tone: "quiet" },
+  expired: { label: "Ended", explanation: "The end date you picked has passed, so this protection won't act any more.", tone: "quiet" },
   unknown: {
-    label: "Status unavailable",
-    explanation: "Sentra couldn't reach Reactive Lasna to confirm the monitor is watching. The rule itself is saved.",
-    tone: "ash",
+    label: "Can't check right now",
+    explanation: "Your protection is saved, but we couldn't reach Sentra's watcher to confirm it's ready. We'll keep trying.",
+    tone: "working",
   },
 };
 
 export function RuleStatusLabel({ rule, withExplanation = false }: { rule: Rule; withExplanation?: boolean }) {
-  const state = ruleState(rule);
-  const c = copy[state];
+  const c = RULE_STATE_COPY[ruleState(rule)];
   return (
-    <span className="inline-block">
-      <span className={`inline-flex items-center gap-2 font-bold ${c.tone === "guard" ? "text-guard" : c.tone === "ash" ? "text-ash" : ""}`}>
-        <Mark tone={c.tone} /> {c.label}
+    <span className="block">
+      <span className="inline-flex items-center gap-2 font-bold">
+        <StatusIcon tone={c.tone} /> {c.label}
       </span>
-      {withExplanation && <span className="mt-1 block text-s text-ash">{c.explanation}</span>}
+      {withExplanation && <span className="mt-1.5 block text-stone">{c.explanation}</span>}
     </span>
   );
 }

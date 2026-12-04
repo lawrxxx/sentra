@@ -1,21 +1,20 @@
 import type { ReactNode } from "react";
 
-function Slot({ value, placeholder, onInk }: { value?: ReactNode; placeholder: string; onInk?: boolean }) {
+type Surface = "light" | "fern" | "muted";
+
+function Slot({ value, placeholder, on }: { value?: ReactNode; placeholder: string; on: Surface }) {
   if (value) {
     return (
-      <strong
-        className={`font-bold underline decoration-2 underline-offset-[0.18em] ${onInk ? "decoration-sage" : "decoration-guard"}`}
-      >
-        {value}
-      </strong>
+      <strong className={`rounded-[6px] px-1.5 font-bold box-decoration-clone ${on === "fern" ? "bg-ivory" : on === "muted" ? "bg-mint" : "bg-fern"}`}>{value}</strong>
     );
   }
-  return <span className={`underline decoration-dotted decoration-2 underline-offset-[0.18em] ${onInk ? "text-sage" : "text-ash"}`}>{placeholder}</span>;
+  return <span className={`rounded-[6px] px-1.5 box-decoration-clone ${on === "fern" ? "bg-mint text-charcoal" : "bg-ivory text-stone"}`}>{placeholder}</span>;
 }
 
 /**
- * The plain-language form of a protection rule. Used everywhere a rule is shown so the user always
- * reads the same sentence: on the landing page, in setup (filling in as they choose), and in management.
+ * A protection rule in plain words. Used everywhere a rule appears, so people always read
+ * the same sentence: on the landing page, while setting up (it fills in as they choose),
+ * and when managing their protection.
  */
 export function RuleSentence({
   protocol,
@@ -24,8 +23,7 @@ export function RuleSentence({
   token,
   destination,
   size = "l",
-  onInk = false,
-  attempt = true,
+  on = "light",
 }: {
   protocol?: ReactNode;
   trigger?: ReactNode;
@@ -33,15 +31,14 @@ export function RuleSentence({
   token?: ReactNode;
   destination?: ReactNode;
   size?: "m" | "l";
-  onInk?: boolean;
-  attempt?: boolean;
+  /** The surface the sentence sits on, so highlights stay visible. "muted" is for protection that's off. */
+  on?: Surface;
 }) {
   return (
-    <p className={size === "l" ? "text-l" : "text-m"}>
-      If <Slot value={protocol} placeholder="this protocol" onInk={onInk} />{" "}
-      <Slot value={trigger} placeholder="shows this risk" onInk={onInk} />, Sentra will {attempt ? "attempt to move" : "move"}{" "}
-      <Slot value={share} placeholder="this much" onInk={onInk} /> of your active{" "}
-      <Slot value={token} placeholder="funds" onInk={onInk} /> to <Slot value={destination} placeholder="somewhere safe" onInk={onInk} />.
+    <p className={`${size === "l" ? "text-l" : "text-m"} leading-[1.6]!`}>
+      If <Slot value={protocol} placeholder="a protocol" on={on} /> <Slot value={trigger} placeholder="runs into trouble" on={on} />,
+      Sentra moves <Slot value={share} placeholder="some" on={on} /> of your <Slot value={token} placeholder="money" on={on} /> to{" "}
+      <Slot value={destination} placeholder="somewhere safe" on={on} />.
     </p>
   );
 }

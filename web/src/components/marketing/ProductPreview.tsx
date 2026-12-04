@@ -1,54 +1,30 @@
 import { RuleSentence } from "@/components/ui/RuleSentence";
+import { StatusIcon } from "@/components/app/States";
 
 /**
- * A static rendering of Sentra's real dashboard components with example values.
- * It is labelled as an example everywhere it appears.
+ * A still picture of Sentra's real home screen, drawn with the app's own components and example
+ * numbers. It's always labelled as an example.
  */
 export function ProductPreview() {
   return (
-    <figure className="bg-paper text-ink">
-      <div className="px-6 pt-6 md:px-8 md:pt-8">
-        <figcaption className="text-s font-bold text-ash">Example dashboard</figcaption>
-        <div className="mt-6 grid gap-8 sm:grid-cols-[auto_1fr] sm:items-end">
-          <div>
-            <p className="text-s">Protected</p>
-            <p className="text-xl font-bold">1,250</p>
-            <p className="text-s font-bold">tUSD</p>
-          </div>
-          <div className="sm:pb-2">
-            <p className="flex items-center gap-2 font-bold text-guard">
-              <span aria-hidden className="block h-2.5 w-2.5 bg-guard" /> Protection active
-            </p>
-            <p className="text-s text-ash">Watching 2 protocols with 2 rules</p>
-          </div>
+    <figure className="relative rounded-lg bg-fern px-5 pb-28 pt-6 sm:px-8 md:pb-24">
+      <figcaption className="text-s font-bold">An example of what you&apos;ll see</figcaption>
+      <div className="mt-5 rounded-lg bg-ivory p-5 sm:p-7">
+        <p className="text-s text-stone">Your protected money</p>
+        <p className="mt-1 text-l font-bold tabular">1,250.00 tUSD</p>
+        <p className="mt-5 inline-flex items-center gap-2.5 font-bold">
+          <StatusIcon tone="good" /> Sentra is watching.
+        </p>
+        <div className="mt-5 rounded-md bg-mint p-4">
+          <RuleSentence size="m" protocol="Harbor Lend" trigger="pauses withdrawals" share="all" token="tUSD" destination="your safe balance" />
         </div>
       </div>
-      <div className="mt-8 bg-mist px-6 py-6 md:px-8">
-        <p className="text-s font-bold">Rule 1</p>
-        <div className="mt-2">
-          <RuleSentence
-            size="m"
-            protocol="Harbor Lend"
-            trigger="enters emergency mode"
-            share="all"
-            token="tUSD"
-            destination="your safe balance"
-          />
-        </div>
+      <div className="absolute -bottom-6 left-4 right-4 rounded-lg bg-mint p-5 sm:left-auto sm:right-[-1rem] sm:w-[22rem] md:-bottom-8">
+        <p className="inline-flex items-center gap-2.5 font-bold">
+          <StatusIcon tone="good" /> Your funds were moved successfully
+        </p>
+        <p className="mt-1.5 pl-[2.125rem] text-s">Harbor Lend paused withdrawals. 1,250.00 tUSD is now in your safe balance.</p>
       </div>
-      <ol className="px-6 py-6 text-s md:px-8">
-        {[
-          ["Withdrawal completed", "1,250.00 tUSD moved to your safe balance"],
-          ["Protection action received", "Your vault accepted the action"],
-          ["Protection action submitted", "Sentra's monitor requested the action"],
-          ["Risk detected", "Harbor Lend entered emergency mode"],
-        ].map(([title, detail], i) => (
-          <li key={title} className="py-2">
-            <span className={`block font-bold ${i === 0 ? "text-guard" : ""}`}>{title}</span>
-            <span className="block text-ash">{detail}</span>
-          </li>
-        ))}
-      </ol>
     </figure>
   );
 }

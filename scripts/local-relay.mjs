@@ -5,7 +5,7 @@
 //   - delivers callback requests recorded by the mock system contract to the vault through a mock proxy.
 // The real network does this itself; nothing here is used on testnet.
 //
-// Usage: node scripts/local-relay.mjs   (reads deployments/testnet.json and contracts/out)
+// Usage: node scripts/local-relay.mjs   (reads deployments/testnet.json, or LOCAL_DEPLOYMENT, and contracts/out)
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -23,7 +23,8 @@ const PROXY = "0x476F44b11F5C942c58f4c8E3d0300E5710743585";
 const RELAYER = "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"; // anvil account 2
 const DELAY_MS = Number(process.env.RELAY_DELAY_MS ?? 1500);
 
-const dep = JSON.parse(readFileSync(join(root, "deployments/testnet.json"), "utf8"));
+// LOCAL_DEPLOYMENT points at a deployment file for the local chains, so the committed testnet record stays untouched.
+const dep = JSON.parse(readFileSync(process.env.LOCAL_DEPLOYMENT ?? join(root, "deployments/testnet.json"), "utf8"));
 const abi = (n, f = n) => JSON.parse(readFileSync(join(root, `contracts/out/${f}.sol/${n}.json`), "utf8")).abi;
 const monitorAbi = abi("SentraMonitor");
 const systemAbi = abi("MockSystemContract", "ReactiveMocks");

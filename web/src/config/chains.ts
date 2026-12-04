@@ -24,7 +24,7 @@ export const networks: Record<SupportedChainId, NetworkInfo> = {
   [vaultChain.id]: {
     id: vaultChain.id,
     name: "Base Sepolia",
-    role: "Where your funds are kept",
+    role: "Where your money is kept",
     explorerName: "Basescan",
     explorer: "https://sepolia.basescan.org",
     nativeSymbol: "ETH",
@@ -32,7 +32,7 @@ export const networks: Record<SupportedChainId, NetworkInfo> = {
   [originChain.id]: {
     id: originChain.id,
     name: "Unichain Sepolia",
-    role: "Where risk is detected",
+    role: "Where problems are spotted",
     explorerName: "Uniscan",
     explorer: "https://sepolia.uniscan.xyz",
     nativeSymbol: "ETH",
@@ -40,7 +40,7 @@ export const networks: Record<SupportedChainId, NetworkInfo> = {
   [reactiveChain.id]: {
     id: reactiveChain.id,
     name: "Reactive Lasna",
-    role: "Where Sentra watches and decides",
+    role: "Where Sentra keeps watch",
     explorerName: "Reactscan",
     explorer: "https://lasna.reactscan.net",
     nativeSymbol: "lREACT",

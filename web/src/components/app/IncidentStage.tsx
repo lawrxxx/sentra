@@ -1,46 +1,49 @@
 import type { Incident, Stage } from "@/hooks/useSentra";
 import { REASONS } from "@/lib/language";
-import { Mark } from "./States";
+import { StatusIcon, type Tone } from "./States";
 
-export const STAGE_COPY: Record<Stage, { label: string; tone: "guard" | "ink" | "ash"; body: string }> = {
+export const STAGE_COPY: Record<Stage, { label: string; tone: Tone; body: string }> = {
   detected: {
-    label: "Risk detected",
-    tone: "ink",
-    body: "The protocol raised a risk signal. Waiting for Sentra's monitor to act on it. Your funds have not moved yet.",
+    label: "Sentra spotted a problem",
+    tone: "working",
+    body: "Sentra is getting ready to act on it. Your money hasn't moved yet.",
   },
   submitted: {
-    label: "Protection action submitted",
-    tone: "ink",
-    body: "Sentra's monitor requested your protection action. Waiting for it to reach your vault. Your funds have not moved yet.",
+    label: "Sentra is on it",
+    tone: "working",
+    body: "Sentra has asked your vault to protect your money. Your money hasn't moved yet.",
   },
   received: {
-    label: "Protection action received",
-    tone: "ink",
-    body: "Your vault received a protection action for this event, but has not processed your rule yet.",
+    label: "Your vault got the request",
+    tone: "working",
+    body: "Your vault is about to apply your protection. Your money hasn't moved yet.",
   },
-  completed: { label: "Funds moved", tone: "guard", body: "Your vault moved the funds as your rule describes." },
+  completed: { label: "Your funds were moved successfully", tone: "good", body: "Your vault moved your money just as you asked." },
   failed: {
-    label: "Action failed",
-    tone: "ink",
-    body: "The protection action reached your vault but could not be completed. Your funds stayed in your active balance.",
+    label: "We couldn't move your funds",
+    tone: "attention",
+    body: "The request reached your vault but couldn't be completed. Your money stayed in your main balance.",
   },
-  recovered: { label: "Recovered", tone: "guard", body: "You moved the funds to your safe balance after the action failed." },
-  skipped: { label: "Not applied", tone: "ash", body: "Your vault received the action but your rule did not apply." },
+  recovered: { label: "You moved your funds to safety", tone: "good", body: "After the automatic move didn't work, you moved the money to your safe balance yourself." },
+  skipped: { label: "This protection didn't apply", tone: "quiet", body: "Your vault got the request, but your protection didn't cover this one." },
   missed: {
-    label: "Did not arrive in time",
-    tone: "ink",
-    body: "No protection action for this rule reached your vault within the allowed time window. Your funds were not moved by Sentra.",
+    label: "Protection didn't arrive in time",
+    tone: "attention",
+    body: "No request reached your vault in time, so Sentra didn't move your money.",
   },
 };
+
+/** Stages that may need the person to do something. */
+export const NEEDS_ATTENTION: Stage[] = ["failed", "missed"];
 
 export function stageExplanation(incident: Incident) {
   const base = STAGE_COPY[incident.stage].body;
   if ((incident.stage === "failed" || incident.stage === "skipped") && incident.execution) {
     const r = REASONS[incident.execution.reason];
-    return r ? `${r.title}. ${r.explanation}` : base;
+    return r?.explanation || base;
   }
   if (incident.stage === "missed" && incident.dispatch && incident.dispatch.matchedRules === 0) {
-    return "Sentra's monitor saw this event but was not yet watching for your rule, so no protection action was sent. Your funds were not moved.";
+    return "Sentra saw the problem, but wasn't watching for this protection yet, so nothing was sent. Your money wasn't moved.";
   }
   return base;
 }
@@ -48,8 +51,8 @@ export function stageExplanation(incident: Incident) {
 export function StageLabel({ stage }: { stage: Stage }) {
   const c = STAGE_COPY[stage];
   return (
-    <span className={`inline-flex items-center gap-2 font-bold ${c.tone === "guard" ? "text-guard" : c.tone === "ash" ? "text-ash" : ""}`}>
-      <Mark tone={c.tone} /> {c.label}
+    <span className="inline-flex items-center gap-2.5 font-bold">
+      <StatusIcon tone={c.tone} /> {c.label}
     </span>
   );
 }

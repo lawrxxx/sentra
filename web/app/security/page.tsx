@@ -1,120 +1,112 @@
+import { Check, X } from "lucide-react";
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { SiteHeader } from "@/components/marketing/SiteHeader";
 import { PageIntro, Passage } from "@/components/marketing/Prose";
 import { ButtonLink } from "@/components/ui/Button";
 
-export const metadata: Metadata = { title: "Security and transparency" };
+export const metadata: Metadata = { title: "Security" };
+
+const can = [
+  "Move money from your main balance to your safe balance, your wallet, or an address you typed in.",
+  "Act only when a request comes from Sentra's own watcher, through Reactive Network.",
+];
+
+const cannot = [
+  "Send your money anywhere you didn't choose, including to us.",
+  "Stop you from taking your money out.",
+  "Act on the same problem twice.",
+  "Stop a hack, or bring back money that has already left a protocol.",
+];
 
 export default function Security() {
   return (
     <>
       <SiteHeader />
       <main>
-        <PageIntro title="security and transparency">
-          <p>
-            Protection is only worth having if you know exactly what it can and cannot do. This page explains both,
-            without the fine print.
-          </p>
+        <PageIntro title="Your money, your rules.">
+          <p>Protection is only worth having if you know exactly what it can and can&apos;t do. Here&apos;s all of it, without the fine print.</p>
         </PageIntro>
 
-        <Passage title="How protection rules work">
+        <section className="bg-mint">
+          <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 md:grid-cols-2 md:gap-16 md:px-8 md:py-24">
+            <div>
+              <h2 className="text-l font-bold">What Sentra can do</h2>
+              <ul className="mt-6 grid gap-4">
+                {can.map((t) => (
+                  <li key={t} className="grid grid-cols-[auto_1fr] gap-3">
+                    <span aria-hidden className="flex h-7 w-7 items-center justify-center rounded-full bg-forest text-ivory">
+                      <Check size={16} strokeWidth={3} />
+                    </span>
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h2 className="text-l font-bold">What Sentra can&apos;t do</h2>
+              <ul className="mt-6 grid gap-4">
+                {cannot.map((t) => (
+                  <li key={t} className="grid grid-cols-[auto_1fr] gap-3">
+                    <span aria-hidden className="flex h-7 w-7 items-center justify-center rounded-full bg-ivory">
+                      <X size={16} strokeWidth={3} />
+                    </span>
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <Passage title="What you're agreeing to">
           <p>
-            A rule is a record in your vault contract on Base Sepolia. It names one protocol, the signals that trigger
-            it, the share of your active balance to move, an optional limit, and a destination. Only you can create,
-            change or turn off your rules.
+            When you add money, you give Sentra permission to take that exact amount from your wallet, and nothing more.
           </p>
           <p>
-            Sentra&apos;s monitor on Reactive Lasna keeps its own copy of which rules are armed by following your
-            vault&apos;s events. A new rule shows as pending until the monitor confirms it. If the monitor has not
-            confirmed a rule, it cannot trigger it.
+            When you turn on protection, you allow one thing: if the problem you picked happens, your vault may move up
+            to the amount you chose to the place you chose. You can change or turn off protection whenever you like.
+          </p>
+          <p className="font-bold">You never share your recovery phrase or private key. Sentra will never ask for either.</p>
+        </Passage>
+
+        <Passage title="How your money is kept" tone="mint">
+          <p>
+            Your money is held by the Sentra vault, a public program on Base Sepolia. It keeps two balances for you: your
+            main balance, which your protection covers, and your safe balance, where protection moves money to. Both
+            are yours, and you can move between them or take money out at any time.
+          </p>
+          <p>For now, Sentra uses two free test tokens, tUSD and tETH. They have no value and can&apos;t be swapped for real money.</p>
+        </Passage>
+
+        <Passage title="Spotted isn't the same as moved" id="detected-vs-done">
+          <p>
+            Protection travels across three networks, so Sentra shows you each step separately: when it spotted the
+            problem, when it asked your vault to act, when your vault got the request, and when your money actually
+            moved.
+          </p>
+          <p>We only say your money has moved once your vault has done it. Every move also records how many seconds it took.</p>
+        </Passage>
+
+        <Passage title="When things don't go to plan" tone="mint">
+          <p>
+            Your vault turns down any request that arrives more than an hour after the problem started, because acting
+            late on old news can do more harm than good. If that happens, or a transfer doesn&apos;t go through, your
+            money stays in your main balance and you&apos;ll see why.
+          </p>
+          <p>You&apos;ll also get a one-tap way to move that money to your safe balance yourself.</p>
+        </Passage>
+
+        <Passage title="Worth knowing">
+          <p>
+            Sentra is test software and hasn&apos;t been audited yet. It reacts to warnings a protocol publishes about
+            itself, so if a protocol never raises a warning, Sentra has nothing to react to. Busy or unavailable
+            networks can also slow protection down or stop it.
           </p>
         </Passage>
 
-        <Passage title="What you authorise">
-          <p>
-            When you deposit, you approve the vault to take that token from your wallet, then deposit an amount you
-            choose. When you activate a rule, you authorise one thing: if the named event happens, the vault may move
-            up to the amount the rule describes from your active balance to the destination you set.
-          </p>
-          <p>You never share a recovery phrase or private key. Sentra will never ask for either.</p>
-        </Passage>
-
-        <Passage title="What Sentra can and cannot do">
-          <ul className="grid gap-3">
-            <li>
-              <strong>Can</strong> move your active funds to your safe balance, your wallet, or an address you entered.
-            </li>
-            <li>
-              <strong>Can</strong> act only when a protection action arrives from Reactive Network&apos;s callback
-              delivery contract and was requested by Sentra&apos;s monitor contract.
-            </li>
-            <li>
-              <strong>Cannot</strong> send your funds anywhere you did not choose, including to Sentra.
-            </li>
-            <li>
-              <strong>Cannot</strong> stop you withdrawing. Withdrawals are always open to the owner of the funds.
-            </li>
-            <li>
-              <strong>Cannot</strong> act on the same event twice. Each event has an identifier built from the network,
-              contract, protocol, signal type and sequence number, and the vault records every rule it has handled for
-              it.
-            </li>
-            <li>
-              <strong>Cannot</strong> prevent an exploit or recover funds that have already left a protocol.
-            </li>
-          </ul>
-        </Passage>
-
-        <Passage title="How funds are stored">
-          <p>
-            Deposited tokens are held by the vault contract on Base Sepolia. The vault keeps two balances for each
-            person and token: active and safe. Both are yours. Protection moves funds from active to the destination
-            in your rule; you can move funds between the two yourself at any time.
-          </p>
-          <p>
-            On testnet, Sentra supports two test tokens, tUSD and tETH, which you can claim for free. They have no
-            value and cannot be exchanged for real money.
-          </p>
-        </Passage>
-
-        <Passage title="Detected is not the same as done" id="detected-vs-done">
-          <p>
-            A protection action crosses three networks. Sentra shows each step separately: the risk was detected, the
-            monitor submitted a protection action, the vault received it, and the funds moved. It only says your
-            funds moved when the vault has recorded a completed withdrawal on-chain.
-          </p>
-          <p>
-            Each step takes real time. Sentra measures it: every completed action records the seconds between the
-            original event and the moment your funds moved.
-          </p>
-        </Passage>
-
-        <Passage title="When an action fails">
-          <p>
-            The vault refuses protection actions that arrive more than an hour after the original event, because acting
-            late on old information can do more harm than good. If that happens, or if a transfer to your destination
-            fails, your funds stay in your active balance and the failure is recorded with its reason.
-          </p>
-          <p>
-            You will see a recovery option: move the amount to your safe balance yourself in one step. You can also
-            withdraw at any time. If a protection action never arrives at all, Sentra shows that too, once the time
-            window has passed.
-          </p>
-        </Passage>
-
-        <Passage title="What to keep in mind">
-          <p>
-            Sentra is testnet software and has not been audited. It reacts to signals a protocol publishes about
-            itself; if a protocol never raises a signal, Sentra has nothing to react to. Network congestion, an
-            unfunded vault or monitor, or an outage on any of the three networks can delay or stop a protection action.
-          </p>
-        </Passage>
-
-        <section className="mx-auto max-w-6xl px-5 pb-24 pt-8 md:px-8">
-          <ButtonLink href="/app" variant="ink">
-            Open Sentra
-          </ButtonLink>
+        <section className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-24">
+          <ButtonLink href="/app">Open the app</ButtonLink>
         </section>
       </main>
       <SiteFooter />

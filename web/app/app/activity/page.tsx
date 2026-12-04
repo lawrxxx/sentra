@@ -1,23 +1,22 @@
 "use client";
 
+import { ArrowRight, Eye, Plus } from "lucide-react";
 import Link from "next/link";
 import { useConnection } from "wagmi";
-import { StageLabel, stageExplanation } from "@/components/app/IncidentStage";
+import { NEEDS_ATTENTION, StageLabel, stageExplanation } from "@/components/app/IncidentStage";
 import { protocolName } from "@/components/app/RuleSummary";
-import { LoadError, Loading, Mark, Message, PageTitle, RequireWallet } from "@/components/app/States";
+import { LoadError, Loading, Message, PageTitle, RequireWallet } from "@/components/app/States";
+import { ButtonLink } from "@/components/ui/Button";
 import { tokenByAddress } from "@/config/contracts";
 import { useIncidents, useProtocols, type Incident, type Rule } from "@/hooks/useSentra";
-import { formatAmount, formatDate, formatDuration } from "@/lib/format";
+import { formatAmount, formatDay, formatDuration, formatTime } from "@/lib/format";
 import { kindPast, maskPhrase } from "@/lib/language";
 
 export default function ActivityPage() {
   return (
     <>
-      <PageTitle title="Activity">
-        Every step of every protection action, newest first. A detected risk and a completed withdrawal are shown as
-        separate steps, because they are separate events on separate networks.
-      </PageTitle>
-      <RequireWallet purpose="Activity is shown for the rules your wallet created.">
+      <PageTitle title="Activity">Everything Sentra has done for you, newest first.</PageTitle>
+      <RequireWallet purpose="Connect your wallet to see what Sentra has been up to.">
         <Feed />
       </RequireWallet>
     </>
@@ -34,7 +33,7 @@ function Feed() {
   const incidents = useIncidents(address);
   const protocols = useProtocols();
 
-  if (incidents.isLoading) return <Loading what="Reading Unichain Sepolia, Reactive Lasna and Base Sepolia" />;
+  if (incidents.isLoading) return <Loading what="Catching up on what's happened" />;
   if (incidents.error) return <LoadError error={incidents.error} />;
 
   const rules = incidents.rules.data ?? [];
@@ -45,70 +44,96 @@ function Feed() {
   ].sort((a, b) => b.at - a.at);
 
   if (entries.length === 0) {
-    return <Message title="Nothing has happened yet.">Create a rule and its history will appear here.</Message>;
+    return (
+      <Message title="Nothing has happened yet." action={<ButtonLink href="/app/protect">Set up protection</ButtonLink>}>
+        Once you set up protection, you&apos;ll see everything Sentra does here.
+      </Message>
+    );
+  }
+
+  const days: [string, Entry[]][] = [];
+  for (const e of entries) {
+    const d = formatDay(e.at);
+    const last = days[days.length - 1];
+    if (last && last[0] === d) last[1].push(e);
+    else days.push([d, [e]]);
   }
 
   return (
-    <ol className="grid gap-10">
-      {entries.map((e) => {
-        if (e.type === "incident") return <IncidentEntry key={`i-${e.incident.eventId}-${e.incident.rule.id}`} inc={e.incident} name={protocolName(protocols.data, e.incident.signal.protocolId)} />;
-        return (
-          <li key={`${e.type}-${e.rule.id}`} className="grid gap-1 md:grid-cols-[10rem_1fr] md:gap-8">
-            <p className="tabular text-s text-ash">{formatDate(e.at)}</p>
-            <div>
-              <p className="flex items-center gap-2 font-bold">
-                <Mark tone={e.type === "rule-activated" ? "guard" : "ink"} /> {e.type === "rule-created" ? "Rule created" : "Rule activated"}
-              </p>
-              <p className="text-s">
-                <Link href={`/app/rules/${e.rule.id}`}>Rule {e.rule.id.toString()}</Link>: {protocolName(protocols.data, e.rule.protocolId)}, when it{" "}
-                {maskPhrase(e.rule.triggerMask)}.
-              </p>
-              <p className="text-s text-ash">
-                {e.type === "rule-created" ? "Saved in your vault on Base Sepolia." : "Sentra's monitor on Reactive Lasna confirmed it is watching."}
-              </p>
-            </div>
-          </li>
-        );
-      })}
-    </ol>
+    <div className="grid gap-12">
+      {days.map(([day, list]) => (
+        <section key={day}>
+          <h2 className="font-bold text-stone">{day}</h2>
+          <ol className="mt-4 grid gap-3">
+            {list.map((e) =>
+              e.type === "incident" ? (
+                <IncidentEntry key={`i-${e.incident.eventId}-${e.incident.rule.id}`} inc={e.incident} name={protocolName(protocols.data, e.incident.signal.protocolId)} />
+              ) : (
+                <li key={`${e.type}-${e.rule.id}`} className="grid grid-cols-[auto_1fr] gap-4 px-1 py-2 md:px-5">
+                  <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-mint">
+                    {e.type === "rule-created" ? <Plus size={18} /> : <Eye size={18} />}
+                  </span>
+                  <div>
+                    <p className="font-bold">{e.type === "rule-created" ? "You set up protection" : "Sentra started watching"}</p>
+                    <p className="text-s">
+                      {formatTime(e.at)} ·{" "}
+                      <Link href={`/app/rules/${e.rule.id}`}>
+                        {protocolName(protocols.data, e.rule.protocolId)}, if it {maskPhrase(e.rule.triggerMask)}
+                      </Link>
+                    </p>
+                  </div>
+                </li>
+              ),
+            )}
+          </ol>
+        </section>
+      ))}
+    </div>
   );
 }
 
 function IncidentEntry({ inc, name }: { inc: Incident; name: string }) {
   const token = tokenByAddress(inc.rule.token);
-  const steps: { label: string; at?: number; done: boolean; note?: string }[] = [
-    { label: "Risk event detected", at: inc.signal.timestamp, done: true, note: "Unichain Sepolia" },
+  const attention = NEEDS_ATTENTION.includes(inc.stage);
+  const steps = [
+    { label: "Spotted", done: true },
+    { label: "Sent", done: Boolean(inc.dispatch) || Boolean(inc.vaultEvent) || Boolean(inc.execution) },
+    { label: "Received", done: Boolean(inc.vaultEvent) || Boolean(inc.execution) },
     {
-      label: "Reactive execution submitted",
-      at: inc.dispatch?.handledAt,
-      done: Boolean(inc.dispatch),
-      note: inc.dispatch === undefined ? "Reactive Lasna (couldn't be reached)" : "Reactive Lasna",
+      label: inc.stage === "failed" ? "Couldn't move" : inc.stage === "skipped" ? "Didn't apply" : inc.stage === "missed" ? "Didn't arrive" : "Moved",
+      done: Boolean(inc.execution),
     },
-    { label: "Callback received", at: inc.vaultEvent?.firstReceivedAt, done: Boolean(inc.vaultEvent), note: "Base Sepolia" },
   ];
   return (
-    <li className="grid gap-1 md:grid-cols-[10rem_1fr] md:gap-8">
-      <p className="tabular text-s text-ash">{formatDate(inc.signal.timestamp)}</p>
-      <Link href={`/app/incidents/${inc.eventId}?rule=${inc.rule.id}`} className="block bg-mist px-6 py-5 no-underline hover:bg-sage">
-        <StageLabel stage={inc.stage} />
-        <p className="mt-1">
-          {name} {kindPast(inc.signal.kind)} · Rule {inc.rule.id.toString()}
-        </p>
-        <p className="mt-1 text-s">
+    <li>
+      <Link
+        href={`/app/incidents/${inc.eventId}?rule=${inc.rule.id}`}
+        className={`group block rounded-lg p-5 no-underline md:p-6 ${inc.stage === "completed" ? "bg-fern" : "bg-mint"}`}
+      >
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+          <StageLabel stage={inc.stage} />
+          <span className="text-s">{formatTime(inc.signal.timestamp)}</span>
+        </div>
+        <p className="mt-2 pl-[2.125rem]">
+          {name} {kindPast(inc.signal.kind)}.{" "}
           {inc.stage === "completed" && inc.execution && token
-            ? `${formatAmount(inc.execution.amount, token.decimals, token.precision)} ${token.symbol} moved ${formatDuration(inc.execution.latency)} after the event.`
+            ? `Sentra moved ${formatAmount(inc.execution.amount, token.decimals, token.precision)} ${token.symbol} in ${formatDuration(inc.execution.latency)}.`
             : stageExplanation(inc)}
-          {(inc.stage === "failed" || inc.stage === "missed") && <strong> Recovery available.</strong>}
         </p>
-        <ol className="mt-4 grid gap-1 text-s">
-          {steps.map((s) => (
-            <li key={s.label} className={`flex flex-wrap gap-x-3 ${s.done ? "" : "text-ash"}`}>
-              <span className="font-bold">{s.done ? s.label : `${s.label}: not yet`}</span>
-              {s.done && s.at ? <span className="tabular">{formatDate(s.at)}</span> : null}
-              <span className="text-ash">{s.note}</span>
-            </li>
-          ))}
-        </ol>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 pl-[2.125rem]">
+          <ol className="flex flex-wrap gap-x-4 gap-y-1 text-s" aria-label="Progress">
+            {steps.map((s) => (
+              <li key={s.label} className={`inline-flex items-center gap-1.5 ${s.done ? "font-bold" : "text-stone"}`}>
+                <span aria-hidden className={`block h-2.5 w-2.5 rounded-full ${s.done ? "bg-forest" : "bg-ivory"}`} />
+                {s.label}
+                <span className="sr-only">{s.done ? "(done)" : "(not yet)"}</span>
+              </li>
+            ))}
+          </ol>
+          <span className="inline-flex items-center gap-1 font-bold text-forest group-hover:underline">
+            {attention ? "Take a look" : "Details"} <ArrowRight size={18} aria-hidden />
+          </span>
+        </div>
       </Link>
     </li>
   );

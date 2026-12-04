@@ -3,15 +3,15 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Sentra — your money. always guarded.", template: "%s — Sentra" },
-  description:
-    "Set your protection rules once. Sentra watches for risk and acts when it matters. Event-triggered protection for DeFi funds, powered by Reactive Network.",
+  title: { default: "Sentra · Feel better about your money", template: "%s · Sentra" },
+  description: "Sentra watches over your DeFi funds and helps protect them when something goes wrong.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f3f0e8",
+  themeColor: "#fcf8f1",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

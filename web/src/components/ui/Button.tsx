@@ -1,20 +1,20 @@
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-type Variant = "guard" | "ink" | "paper" | "quiet";
+type Variant = "primary" | "secondary" | "light" | "quiet";
 
 const styles: Record<Variant, string> = {
-  guard: "bg-guard text-paper hover:bg-ink disabled:bg-ash",
-  ink: "bg-ink text-paper hover:bg-guard disabled:bg-ash",
-  paper: "bg-paper text-ink hover:bg-mist disabled:text-ash",
-  quiet: "bg-transparent text-ink underline hover:text-guard disabled:text-ash px-0!",
+  primary: "bg-forest text-ivory hover:bg-charcoal disabled:bg-stone disabled:text-ivory",
+  secondary: "bg-mint text-charcoal hover:bg-fern disabled:text-stone disabled:hover:bg-mint",
+  light: "bg-ivory text-charcoal hover:bg-fern disabled:text-stone",
+  quiet: "bg-transparent text-charcoal underline hover:text-forest disabled:text-stone px-0! min-h-0!",
 };
 
 const base =
-  "inline-flex items-center justify-center gap-2 min-h-12 px-5 text-m font-bold rounded-sm cursor-pointer disabled:cursor-not-allowed select-none";
+  "inline-flex items-center justify-center gap-2 min-h-12 px-6 text-m font-bold rounded-md cursor-pointer disabled:cursor-not-allowed select-none text-center";
 
 export function Button({
-  variant = "ink",
+  variant = "primary",
   className = "",
   children,
   ...props
@@ -28,7 +28,7 @@ export function Button({
 
 export function ButtonLink({
   href,
-  variant = "ink",
+  variant = "primary",
   className = "",
   children,
 }: {

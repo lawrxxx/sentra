@@ -49,9 +49,13 @@ web/src/components/          ui primitives, marketing, app components
 
 ## Design system
 
-- Typeface: Schibsted Grotesk, 400 and 700 only, self-hosted via Fontsource.
-- Four sizes: `text-s` 14px, `text-m` 17px, `text-l` 28px, `text-xl` fluid display.
-- Two colour families, three shades each: ink `#191a17` / ash `#6b6a63` / paper `#f3f0e8`, and guard `#2f5b44` /
-  sage `#9bb8a0` / mist `#dfe6da`. Tailwind's default palette and sizes are disabled in `globals.css`.
-- No motion (transitions and animations are disabled globally), no gradients, no shadows, square corners.
-- Hierarchy from spacing, scale and blocks of colour rather than borders and dividers. Green means protection.
+- Direction: a warm, light consumer finance app. Plain everyday language; technical detail only where it helps,
+  tucked into "details" sections.
+- Typeface: Bricolage Grotesque, 400 and 700 only, self-hosted via Fontsource.
+- Four sizes: `text-s` 15px, `text-m` 18px, `text-l` fluid 24 to 32px, `text-xl` fluid display.
+- Two colour families, three shades each: warm neutrals ivory `#fcf8f1` / stone `#67635a` / charcoal `#22231f`, and
+  greens mint `#e6efe0` / fern `#a5cf9d` / forest `#1d4632`. Fern is a surface colour, never text. Tailwind's default
+  palette and sizes are disabled in `globals.css`.
+- Soft rounded corners (12px and 22px), no pills, no motion, no gradients, no shadows, no borders or dividers.
+- Hierarchy from spacing, scale and blocks of colour. Status always pairs colour with an icon.
+- Phones get a bottom tab bar; larger screens a top navigation.

@@ -1,29 +1,34 @@
+import { Clock, Eye, KeyRound, Route, ShieldCheck, Undo2 } from "lucide-react";
+import { ProductPreview } from "@/components/marketing/ProductPreview";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { SiteHeader } from "@/components/marketing/SiteHeader";
-import { ProductPreview } from "@/components/marketing/ProductPreview";
+import { StatusIcon } from "@/components/app/States";
 import { ButtonLink } from "@/components/ui/Button";
 import { RuleSentence } from "@/components/ui/RuleSentence";
 
-const flow = [
+const promises = [
+  { icon: Undo2, title: "Take it out anytime.", body: "Your money is never locked. Withdraw whenever you like, no questions asked." },
+  { icon: Route, title: "It only goes where you say.", body: "Your safe balance, your wallet, or an address you typed in yourself. Nowhere else, and never to us." },
+  { icon: KeyRound, title: "We'll never ask for your keys.", body: "Sentra doesn't need your recovery phrase or private key, and will never ask for them." },
+  { icon: ShieldCheck, title: "Only Sentra can trigger it.", body: "Your vault checks every request really comes from Sentra, and ignores anything it has already handled." },
+];
+
+const questions = [
   {
-    where: "Unichain Sepolia",
-    title: "A protocol signals risk",
-    body: "The protocol you chose enters emergency mode, pauses withdrawals or reports an exploit. It records this on-chain.",
+    q: "Do I need to keep an eye on things myself?",
+    a: "No. Once your protection is on, Sentra keeps watching even when your phone is off and you're asleep.",
   },
   {
-    where: "Reactive Network",
-    title: "Sentra notices",
-    body: "Sentra's monitor is subscribed to that exact signal. The network hands it the event without anyone needing to be awake.",
+    q: "Can Sentra take my money?",
+    a: "No. Sentra can only move your money to the place you chose when you set up protection. It can't send it anywhere else, including to us.",
   },
   {
-    where: "Reactive Network",
-    title: "Your rule is checked",
-    body: "The monitor matches the event against the rules people have armed, ignores anything it has seen before, and requests your protection action.",
+    q: "Does it guarantee my money is safe?",
+    a: "No, and we'd be wary of anyone who says otherwise. Sentra reacts to warnings a protocol publishes. It can move your money quickly, but it can't stop a hack or bring back money that's already gone.",
   },
   {
-    where: "Base Sepolia",
-    title: "Your funds move",
-    body: "Your vault verifies the request really came from Sentra, then moves the amount you chose to the place you chose.",
+    q: "Is this real money?",
+    a: "Not yet. Sentra is running on test networks with free test tokens, so you can try everything without any risk.",
   },
 ];
 
@@ -33,178 +38,142 @@ export default function Home() {
       <SiteHeader />
       <main>
         {/* Hero */}
-        <section className="mx-auto max-w-6xl px-5 pb-20 pt-10 md:px-8 md:pb-28 md:pt-16">
-          <h1 className="text-xl font-bold tracking-tight">
-            your money.
-            <br />
-            always guarded.
-          </h1>
-          <div className="mt-10 grid gap-10 md:mt-14 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-16">
-            <div>
-              <p className="max-w-md text-l">
-                Set your protection rules once. Sentra watches for risk and acts when it matters.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <ButtonLink href="/app/protect" variant="guard">
-                  Protect your funds
-                </ButtonLink>
-                <ButtonLink href="/how-it-works" variant="paper" className="bg-mist! hover:bg-sage!">
-                  See how it works
-                </ButtonLink>
-              </div>
-              <p className="mt-6 text-s text-ash">Live on testnets. Test tokens only.</p>
-            </div>
-            <div className="bg-mist p-6 md:p-8">
-              <p className="text-s font-bold">A Sentra rule, in full</p>
-              <div className="mt-4">
-                <RuleSentence
-                  protocol="Harbor Lend"
-                  trigger="enters emergency mode"
-                  share="all"
-                  token="tUSD"
-                  destination="your safe balance"
-                />
-              </div>
-              <p className="mt-6 text-s text-ash">
-                That sentence is the whole setup. Sentra turns it into an on-chain rule that runs without you.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Define your exit */}
-        <section className="on-ink bg-ink text-paper">
-          <div className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
-            <h2 className="max-w-3xl text-xl font-bold tracking-tight">define your exit before you need it.</h2>
-            <p className="mt-8 max-w-2xl text-l text-sage">
-              When a protocol gets into trouble, the people who leave first often lose the least. Sentra leaves for you, the
-              moment the signal appears.
+        <section className="mx-auto grid max-w-6xl gap-14 px-5 pb-24 pt-6 md:grid-cols-[minmax(0,11fr)_minmax(0,10fr)] md:items-center md:gap-12 md:px-8 md:pb-32 md:pt-14">
+          <div>
+            <h1 className="text-xl font-bold">Feel better about your money.</h1>
+            <p className="mt-6 max-w-lg text-l">
+              Sentra watches over your DeFi funds and helps protect them when something goes wrong.
             </p>
-            <ol className="mt-16 grid gap-12 md:grid-cols-4 md:gap-8">
-              {flow.map((step, i) => (
-                <li key={step.title}>
-                  <span className="text-l font-bold text-sage">{i + 1}</span>
-                  <p className="mt-4 text-s font-bold text-sage">{step.where}</p>
-                  <h3 className="mt-1 font-bold">{step.title}</h3>
-                  <p className="mt-2 text-s">{step.body}</p>
-                </li>
-              ))}
-            </ol>
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <ButtonLink href="/app/protect">Protect my funds</ButtonLink>
+              <ButtonLink href="/how-it-works" variant="secondary">
+                See how it works
+              </ButtonLink>
+            </div>
+            <p className="mt-6 text-s text-stone">Free to try. Runs on test networks, so no real money is needed.</p>
           </div>
+          <ProductPreview />
         </section>
 
-        {/* Product */}
-        <section className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
-          <div className="grid gap-12 md:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] md:gap-16">
+        {/* Set it up once */}
+        <section className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-24">
+          <div className="grid gap-12 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-16">
             <div>
-              <h2 className="text-l font-bold">Everything you need to know, on one screen.</h2>
-              <p className="mt-4">
-                How much is protected. Whether protection is on. What Sentra is watching. What happened, step by
-                step, with a link to every transaction behind it.
-              </p>
-              <p className="mt-4 text-ash">
-                A detected risk is shown as a detected risk. Sentra only says your funds moved once the vault confirms
-                it on-chain.
+              <h2 className="text-l font-bold">Set it up once. Sentra keeps an eye on things.</h2>
+              <p className="mt-4 max-w-md">
+                Tell Sentra which protocol to watch, what kind of trouble matters to you, and where your money should go.
+                That&apos;s the whole setup.
               </p>
             </div>
-            <ProductPreview />
-          </div>
-        </section>
-
-        {/* Event-triggered protection */}
-        <section className="bg-mist">
-          <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 md:grid-cols-2 md:gap-16 md:px-8 md:py-28">
-            <div>
-              <h2 className="text-l font-bold">Protection that reacts to the event, not to you.</h2>
-              <p className="mt-4">
-                Most people protect their funds by watching the news and hoping they are fast enough. Bots can do it
-                for you, but they run on someone&apos;s server and you have to trust them to stay online.
-              </p>
-            </div>
-            <div className="grid gap-8 sm:grid-cols-2">
-              <div>
-                <p className="font-bold">Without Sentra</p>
-                <p className="mt-2 text-s">
-                  You hear about an emergency after it starts. You find your wallet, check the right network and sign a
-                  withdrawal while everyone else does the same.
-                </p>
-              </div>
-              <div>
-                <p className="font-bold text-guard">With Sentra</p>
-                <p className="mt-2 text-s">
-                  Your rule is already armed on-chain. Reactive Network delivers the event to Sentra&apos;s monitor,
-                  which requests your protection action automatically.
-                </p>
-              </div>
+            <div className="rounded-lg bg-mint p-6 md:p-10">
+              <RuleSentence protocol="Meridian Swap" trigger="reports a possible hack" share="half" token="tETH" destination="your wallet" />
+              <p className="mt-6 text-s text-stone">Every protection reads like this, so you always know what you&apos;ve agreed to.</p>
             </div>
           </div>
-        </section>
-
-        {/* How it works */}
-        <section className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
-          <h2 className="text-l font-bold">Five steps. One decision.</h2>
-          <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
+          <ol className="mt-16 grid gap-10 md:mt-20 md:grid-cols-3 md:gap-12">
             {[
-              ["Connect your wallet", "So Sentra knows which funds are yours."],
-              ["Choose what to protect", "Pick a balance in your vault."],
-              ["Decide what to watch for", "A protocol, and the kind of trouble."],
-              ["Choose what should happen", "How much moves, and where it goes."],
-              ["Activate protection", "Confirm once. Sentra takes it from there."],
-            ].map(([title, body], i) => (
+              { icon: Eye, title: "You choose what matters", body: "Emergency mode, paused withdrawals or a possible hack. Pick the warnings you care about." },
+              { icon: Clock, title: "Sentra watches around the clock", body: "No apps to keep open. Sentra keeps watching while you get on with your day." },
+              { icon: ShieldCheck, title: "Your money moves when it counts", body: "If a warning appears, Sentra steps in and moves your money where you asked." },
+            ].map(({ icon: Icon, title, body }) => (
               <li key={title}>
-                <span className="text-l font-bold text-guard">{i + 1}</span>
-                <p className="mt-3 font-bold">{title}</p>
-                <p className="mt-1 text-s text-ash">{body}</p>
+                <span aria-hidden className="flex h-12 w-12 items-center justify-center rounded-md bg-fern">
+                  <Icon size={24} />
+                </span>
+                <h3 className="mt-5 font-bold">{title}</h3>
+                <p className="mt-1">{body}</p>
               </li>
             ))}
           </ol>
-          <div className="mt-10">
-            <ButtonLink href="/how-it-works" variant="quiet">
-              Read how it works
-            </ButtonLink>
+        </section>
+
+        {/* When something goes wrong */}
+        <section className="bg-mint">
+          <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 md:grid-cols-2 md:items-center md:gap-16 md:px-8 md:py-28">
+            <div>
+              <h2 className="text-l font-bold">When something goes wrong, you don&apos;t have to be the first to notice.</h2>
+              <p className="mt-4 max-w-md">
+                When a protocol gets into trouble, people rush for the exit. Sentra reacts the moment the warning appears,
+                and tells you exactly what happened, step by step.
+              </p>
+              <p className="mt-4 max-w-md text-stone">
+                We only say your money has moved once it really has.
+              </p>
+            </div>
+            <figure className="rounded-lg bg-ivory p-6 md:p-8">
+              <figcaption className="text-s font-bold text-stone">An example of what you&apos;ll see</figcaption>
+              <ol className="mt-5 grid gap-5">
+                {[
+                  { tone: "working" as const, title: "Sentra spotted a problem", body: "Harbor Lend paused withdrawals." },
+                  { tone: "working" as const, title: "Sentra asked your vault to act", body: "Your vault checked the request came from Sentra." },
+                  { tone: "good" as const, title: "Your funds were moved successfully", body: "1,250.00 tUSD is now in your safe balance." },
+                ].map((s) => (
+                  <li key={s.title} className="grid grid-cols-[auto_1fr] gap-3">
+                    <StatusIcon tone={s.tone} />
+                    <div>
+                      <p className="font-bold">{s.title}</p>
+                      <p className="text-s">{s.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </figure>
           </div>
         </section>
 
-        {/* Trust */}
-        <section className="mx-auto max-w-6xl px-5 pb-20 md:px-8 md:pb-28">
-          <div className="grid gap-12 md:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] md:gap-16">
-            <h2 className="text-l font-bold">What Sentra can do with your money, and what it can&apos;t.</h2>
-            <ul className="grid gap-6">
-              {[
-                ["You can always withdraw.", "Your funds are yours. Sentra never locks them."],
-                [
-                  "Sentra can only move funds where you told it to.",
-                  "Your safe balance, your wallet, or an address you entered yourself. Nowhere else.",
-                ],
-                [
-                  "Only Sentra's monitor can trigger an action.",
-                  "The vault checks that each request came through Reactive Network from Sentra's own contract, and refuses repeats.",
-                ],
-                [
-                  "No protection is a guarantee.",
-                  "Sentra reacts to signals a protocol publishes. It cannot stop an exploit or recover funds that are already gone.",
-                ],
-              ].map(([title, body]) => (
-                <li key={title}>
+        {/* Promises */}
+        <section className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
+          <h2 className="max-w-xl text-l font-bold">Your money stays yours.</h2>
+          <ul className="mt-12 grid gap-10 sm:grid-cols-2 md:gap-x-16 md:gap-y-12">
+            {promises.map(({ icon: Icon, title, body }) => (
+              <li key={title} className="grid grid-cols-[auto_1fr] gap-4">
+                <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-full bg-mint">
+                  <Icon size={20} />
+                </span>
+                <div>
                   <p className="font-bold">{title}</p>
-                  <p className="mt-1 text-ash">{body}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="mt-10 md:ml-[calc(40%+1.6rem)]">
+                  <p className="mt-1">{body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-12">
             <ButtonLink href="/security" variant="quiet">
-              Security and transparency
+              How Sentra keeps your money safe
             </ButtonLink>
           </div>
         </section>
 
-        {/* Final CTA */}
-        <section className="bg-guard text-paper on-ink">
+        {/* Questions */}
+        <section className="mx-auto max-w-6xl px-5 pb-20 md:px-8 md:pb-28">
+          <div className="grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-16">
+            <h2 className="text-l font-bold">Good questions</h2>
+            <div className="grid gap-2">
+              {questions.map(({ q, a }) => (
+                <details key={q} className="group rounded-md bg-mint px-5 py-4 open:bg-fern">
+                  <summary className="cursor-pointer list-none font-bold">
+                    <span className="flex items-center justify-between gap-4">
+                      {q}
+                      <span aria-hidden className="text-l leading-none group-open:hidden">+</span>
+                      <span aria-hidden className="hidden text-l leading-none group-open:inline">&minus;</span>
+                    </span>
+                  </summary>
+                  <p className="mt-3">{a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Final call */}
+        <section className="on-forest bg-forest text-ivory">
           <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-20 md:flex-row md:items-end md:justify-between md:px-8 md:py-24">
-            <h2 className="max-w-2xl text-xl font-bold tracking-tight">what do you want sentra to protect?</h2>
-            <ButtonLink href="/app/protect" variant="paper">
-              Protect your funds
+            <div>
+              <h2 className="text-xl font-bold">Let&apos;s get your funds protected.</h2>
+              <p className="mt-4 max-w-md">It takes about a minute, and you can try it all with free test tokens.</p>
+            </div>
+            <ButtonLink href="/app/protect" variant="light" className="shrink-0">
+              Protect my funds
             </ButtonLink>
           </div>
         </section>

@@ -1,32 +1,31 @@
 "use client";
 
+import { ArrowDownLeft, ArrowUpRight, ShieldCheck, Undo2, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { erc20Abi, parseUnits } from "viem";
+import { erc20Abi, formatUnits, parseUnits } from "viem";
 import { useConnection } from "wagmi";
 import { sentraVaultAbi } from "@/abi/SentraVault";
 import { LoadError, Loading, PageTitle, RequireWallet } from "@/components/app/States";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { ExternalTx } from "@/components/ui/ExternalTx";
 import { Field } from "@/components/ui/Field";
 import { TxStatus } from "@/components/ui/TxStatus";
-import { addressUrl, vaultChain } from "@/config/chains";
+import { vaultChain } from "@/config/chains";
 import { env } from "@/config/env";
 import { tokenByAddress } from "@/config/contracts";
 import { useVaultHistory, type VaultTx } from "@/hooks/useHistory";
 import { useBalances, type TokenBalance } from "@/hooks/useSentra";
 import { useTx } from "@/hooks/useTx";
-import { formatAmount, formatDate } from "@/lib/format";
+import { formatAmount, formatDay, formatTime } from "@/lib/format";
 
 export default function VaultPage() {
   return (
     <>
-      <PageTitle title="Your vault">
-        Your Sentra vault on Base Sepolia. <strong className="text-ink">Active</strong> funds are exposed to the
-        protocols you watch and covered by your rules. <strong className="text-ink">Safe</strong> funds have been set
-        aside. Both are yours and can be withdrawn at any time.
+      <PageTitle title="Your money">
+        Sentra keeps two balances for you. Both are yours, and you can take money out whenever you like.
       </PageTitle>
-      <RequireWallet purpose="Your vault balances belong to your wallet address.">
+      <RequireWallet purpose="Connect your wallet to see and manage the money you keep in Sentra.">
         <Vault />
       </RequireWallet>
     </>
@@ -38,26 +37,31 @@ function Vault() {
   const balances = useBalances(address);
   const [selected, setSelected] = useState(0);
 
-  if (balances.isLoading) return <Loading what="Reading your balances on Base Sepolia" />;
+  if (balances.isLoading) return <Loading what="Getting your balances" />;
   if (balances.error || !balances.data) return <LoadError error={balances.error} />;
-  const b = balances.data[selected];
+  const b = balances.data[selected] ?? balances.data[0];
+  if (!b) return null;
 
   return (
-    <div className="grid gap-16">
-      <div role="tablist" aria-label="Asset" className="flex gap-6">
-        {balances.data.map((x, i) => (
-          <button
-            key={x.token.symbol}
-            role="tab"
-            aria-selected={i === selected}
-            onClick={() => setSelected(i)}
-            className={`py-1 text-l font-bold ${i === selected ? "underline decoration-2 decoration-guard underline-offset-8" : "text-ash hover:text-ink"}`}
-          >
-            {x.token.symbol}
-          </button>
-        ))}
+    <div className="grid gap-14 md:gap-20">
+      <div className="grid gap-6">
+        {balances.data.length > 1 && (
+          <div role="tablist" aria-label="Token" className="flex gap-2">
+            {balances.data.map((x, i) => (
+              <button
+                key={x.token.symbol}
+                role="tab"
+                aria-selected={i === selected}
+                onClick={() => setSelected(i)}
+                className={`rounded-md px-5 py-2.5 font-bold ${i === selected ? "bg-forest text-ivory" : "bg-mint hover:bg-fern"}`}
+              >
+                {x.token.symbol}
+              </button>
+            ))}
+          </div>
+        )}
+        <TokenPanel key={b.token.symbol} balance={b} />
       </div>
-      <TokenPanel key={b.token.symbol} balance={b} />
       <History />
     </div>
   );
@@ -65,73 +69,64 @@ function Vault() {
 
 type Action = "deposit" | "withdraw" | "shield" | "unshield";
 
+const ACTIONS: { id: Action; label: string; icon: LucideIcon }[] = [
+  { id: "deposit", label: "Add money", icon: ArrowDownLeft },
+  { id: "withdraw", label: "Take out", icon: ArrowUpRight },
+  { id: "shield", label: "Move to safe", icon: ShieldCheck },
+  { id: "unshield", label: "Move to main", icon: Undo2 },
+];
+
 function TokenPanel({ balance }: { balance: TokenBalance }) {
   const { token } = balance;
   const [action, setAction] = useState<Action>("deposit");
   const fmt = (v: bigint) => formatAmount(v, token.decimals, token.precision);
+  const empty = balance.wallet === 0n && balance.active === 0n && balance.safe === 0n;
 
   return (
-    <section className="grid gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,5fr)] md:gap-16">
-      <div>
-        <p className="text-s text-ash">
-          {token.name} · test token with no value ·{" "}
-          <a href={addressUrl(vaultChain.id, token.address)} target="_blank" rel="noreferrer">
-            contract
-          </a>
-        </p>
-        <dl className="mt-6 grid gap-6">
-          <div>
-            <dt className="font-bold">Active</dt>
-            <dd className="text-xl font-bold">{fmt(balance.active)} <span className="text-l">{token.symbol}</span></dd>
-          </div>
-          <div className="grid grid-cols-2 gap-6">
-            <div>
-              <dt className="font-bold">Safe</dt>
-              <dd className="text-l font-bold">{fmt(balance.safe)} {token.symbol}</dd>
-            </div>
-            <div>
-              <dt className="font-bold">In your wallet</dt>
-              <dd className="text-l font-bold">{fmt(balance.wallet)} {token.symbol}</dd>
-            </div>
-          </div>
-        </dl>
-        {balance.wallet === 0n && balance.active === 0n && balance.safe === 0n && (
-          <p className="mt-6 text-s">
-            You have no {token.symbol} yet.{" "}
-            <Link href="/app/testnet" className="font-bold">
-              Claim free test tokens
-            </Link>
-            .
-          </p>
-        )}
-      </div>
+    <>
+      <section className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-lg bg-fern p-6 md:p-8">
+          <p className="font-bold">Main balance</p>
+          <p className="mt-3 text-xl font-bold tabular">{fmt(balance.active)}</p>
+          <p className="mt-1 font-bold">{token.symbol}</p>
+          <p className="mt-5">Covered by your protection.</p>
+        </div>
+        <div className="rounded-lg bg-mint p-6 md:p-8">
+          <p className="font-bold">Safe balance</p>
+          <p className="mt-3 text-xl font-bold tabular">{fmt(balance.safe)}</p>
+          <p className="mt-1 font-bold">{token.symbol}</p>
+          <p className="mt-5">Set aside. Protection moves money here.</p>
+        </div>
+      </section>
 
-      <div className="bg-mist p-6 md:p-8">
-        <div role="tablist" aria-label="Action" className="flex flex-wrap gap-x-5 gap-y-2 text-s font-bold">
-          {(
-            [
-              ["deposit", "Deposit"],
-              ["withdraw", "Withdraw"],
-              ["shield", "Move to safe"],
-              ["unshield", "Move to active"],
-            ] as [Action, string][]
-          ).map(([a, label]) => (
+      <p className="text-stone">
+        You also have <strong className="text-charcoal">{fmt(balance.wallet)} {token.symbol}</strong> in your wallet.{" "}
+        {empty && (
+          <Link href="/app/testnet" className="font-bold text-forest">
+            Get free test {token.symbol}
+          </Link>
+        )}
+      </p>
+
+      <section className="mt-6 grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-10">
+        <div role="tablist" aria-label="What would you like to do?" className="grid grid-cols-2 gap-2 self-start md:grid-cols-1">
+          {ACTIONS.map(({ id, label, icon: Icon }) => (
             <button
-              key={a}
+              key={id}
               role="tab"
-              aria-selected={a === action}
-              onClick={() => setAction(a)}
-              className={a === action ? "underline decoration-2 decoration-guard underline-offset-6" : "text-ash hover:text-ink"}
+              aria-selected={id === action}
+              onClick={() => setAction(id)}
+              className={`flex items-center gap-3 rounded-md px-4 py-3.5 text-left font-bold ${id === action ? "bg-forest text-ivory" : "bg-mint hover:bg-fern"}`}
             >
-              {label}
+              <Icon size={20} aria-hidden className="shrink-0" /> {label}
             </button>
           ))}
         </div>
-        <div className="mt-6">
+        <div className="rounded-lg bg-mint p-6 md:p-8">
           <ActionForm key={action} action={action} balance={balance} />
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 
@@ -151,16 +146,16 @@ function ActionForm({ action, balance }: { action: Action; balance: TokenBalance
   } catch {
     parseError = "Enter a number, like 25 or 0.5.";
   }
-  if (amount !== undefined && amount > source) parseError = "That is more than you have available.";
+  if (amount !== undefined && amount > source) parseError = "You don't have enough funds for this action.";
   if (amount === 0n) parseError = "Enter an amount above zero.";
   const needsApproval = action === "deposit" && amount !== undefined && balance.allowance < amount;
   const ready = amount !== undefined && !parseError;
 
   const copy = {
-    deposit: { label: "Deposit", help: `Moves ${token.symbol} from your wallet into your active balance.`, done: "Deposited into your active balance." },
-    withdraw: { label: "Withdraw", help: "Sends funds from your vault back to your wallet.", done: "Withdrawn to your wallet." },
-    shield: { label: "Move to safe", help: "Sets funds aside so protection rules no longer need to move them.", done: "Moved to your safe balance." },
-    unshield: { label: "Move to active", help: "Returns safe funds to your active balance, where your rules cover them.", done: "Moved to your active balance." },
+    deposit: { title: `Add ${token.symbol} to Sentra`, from: "From your wallet", label: "Add money", done: "Added to your main balance." },
+    withdraw: { title: "Take money out", from: fromSafe ? "From your safe balance" : "From your main balance", label: "Take out", done: "Sent back to your wallet." },
+    shield: { title: "Move to your safe balance", from: "From your main balance", label: "Move to safe", done: "Moved to your safe balance." },
+    unshield: { title: "Move back to your main balance", from: "From your safe balance", label: "Move to main", done: "Moved back to your main balance." },
   }[action];
 
   const submit = async () => {
@@ -177,18 +172,23 @@ function ActionForm({ action, balance }: { action: Action; balance: TokenBalance
 
   return (
     <div>
-      <p className="text-s">{copy.help}</p>
+      <p className="text-l font-bold">{copy.title}</p>
       {action === "withdraw" && (
-        <div className="mt-4 flex gap-5 text-s font-bold" role="radiogroup" aria-label="Withdraw from">
+        <div className="mt-5 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Take it from">
           {[false, true].map((s) => (
-            <label key={String(s)} className="flex cursor-pointer items-center gap-2">
-              <input type="radio" name="from" checked={fromSafe === s} onChange={() => setFromSafe(s)} className="accent-[#2f5b44]" />
-              From {s ? "safe" : "active"}
-            </label>
+            <button
+              key={String(s)}
+              role="radio"
+              aria-checked={fromSafe === s}
+              onClick={() => setFromSafe(s)}
+              className={`rounded-md px-4 py-3 text-s font-bold ${fromSafe === s ? "bg-fern" : "bg-ivory hover:bg-fern"}`}
+            >
+              {s ? "Safe balance" : "Main balance"}
+            </button>
           ))}
         </div>
       )}
-      <div className="mt-4">
+      <div className="mt-5">
         <Field
           label="Amount"
           inputMode="decimal"
@@ -197,91 +197,128 @@ function ActionForm({ action, balance }: { action: Action; balance: TokenBalance
           onChange={(e) => setValue(e.target.value.trim())}
           suffix={token.symbol}
           error={value ? parseError : undefined}
-          hint={
-            <button type="button" className="underline" onClick={() => setValue(formatAmount(source, token.decimals, token.decimals).replace(/,/g, ""))}>
-              Available: {formatAmount(source, token.decimals, token.precision)} {token.symbol}
+          action={
+            <button type="button" className="text-forest underline" onClick={() => setValue(formatUnits(source, token.decimals))}>
+              Use all ({formatAmount(source, token.decimals, token.precision)})
             </button>
           }
         />
+        <p className="mt-2 text-s text-stone">{copy.from}</p>
       </div>
-      <div className="mt-5 flex flex-wrap gap-3">
+      <div className="mt-6">
         {needsApproval ? (
-          <Button
-            variant="ink"
-            disabled={!ready || approveTx.busy}
-            onClick={() =>
-              approveTx.run({ chainId: vaultChain.id, address: token.address, abi: erc20Abi, functionName: "approve", args: [env.vault!, amount!] })
-            }
-          >
-            {approveTx.busy ? "Waiting…" : `Allow Sentra to use your ${token.symbol}`}
-          </Button>
+          <>
+            <p className="mb-3 text-s">
+              First, give Sentra permission to use exactly {value} {token.symbol} from your wallet. Then add it.
+            </p>
+            <Button
+              disabled={!ready || approveTx.busy}
+              onClick={() =>
+                approveTx.run({ chainId: vaultChain.id, address: token.address, abi: erc20Abi, functionName: "approve", args: [env.vault!, amount!] })
+              }
+            >
+              {approveTx.busy ? "Waiting for your wallet…" : `Allow ${value} ${token.symbol}`}
+            </Button>
+          </>
         ) : (
-          <Button variant={action === "shield" ? "guard" : "ink"} disabled={!ready || tx.busy} onClick={submit}>
-            {tx.busy ? "Waiting…" : copy.label}
+          <Button disabled={!ready || tx.busy} onClick={submit}>
+            {tx.busy ? "Waiting for your wallet…" : copy.label}
           </Button>
         )}
       </div>
-      {needsApproval && (
-        <p className="mt-3 text-s text-ash">
-          Two steps. First, allow the vault to take exactly {value} {token.symbol} from your wallet. Then deposit it.
-        </p>
-      )}
-      <TxStatus phase={approveTx.phase} hash={approveTx.hash} error={approveTx.error} chainId={vaultChain.id} successText="Allowed. Now deposit." />
+      <TxStatus phase={approveTx.phase} hash={approveTx.hash} error={approveTx.error} chainId={vaultChain.id} successText="Permission given. Now you can add it." />
       <TxStatus phase={tx.phase} hash={tx.hash} error={tx.error} chainId={vaultChain.id} successText={copy.done} />
     </div>
   );
 }
 
 const txLabel: Record<VaultTx["kind"], string> = {
-  deposit: "Deposit",
-  withdraw: "Withdrawal",
+  deposit: "Added money",
+  withdraw: "Took money out",
   shield: "Moved to safe",
-  unshield: "Moved to active",
-  protected: "Protection moved funds",
-  recovered: "Recovered after failed action",
+  unshield: "Moved to main",
+  protected: "Sentra moved your money",
+  recovered: "You moved money to safety",
+};
+
+const txIcon: Record<VaultTx["kind"], LucideIcon> = {
+  deposit: ArrowDownLeft,
+  withdraw: ArrowUpRight,
+  shield: ShieldCheck,
+  unshield: Undo2,
+  protected: ShieldCheck,
+  recovered: ShieldCheck,
 };
 
 function History() {
   const { address } = useConnection();
   const history = useVaultHistory(address);
+  const days: [string, VaultTx[]][] = [];
+  for (const t of history.data ?? []) {
+    const d = formatDay(t.timestamp) || "Earlier";
+    const last = days[days.length - 1];
+    if (last && last[0] === d) last[1].push(t);
+    else days.push([d, [t]]);
+  }
   return (
     <section>
-      <h2 className="text-l font-bold">Vault transactions</h2>
+      <h2 className="text-l font-bold">History</h2>
       {history.isLoading ? (
-        <Loading what="Reading vault events" />
+        <div className="mt-5">
+          <Loading what="Looking up your history" />
+        </div>
       ) : history.error ? (
-        <LoadError error={history.error} />
-      ) : !history.data?.length ? (
-        <p className="mt-4 text-ash">No vault transactions yet.</p>
+        <div className="mt-5">
+          <LoadError error={history.error} />
+        </div>
+      ) : days.length === 0 ? (
+        <p className="mt-4 text-stone">Nothing here yet. When you add or move money, it&apos;ll show up here.</p>
       ) : (
-        <ul className="mt-6 grid gap-1">
-          {history.data.map((t) => {
-            const token = tokenByAddress(t.token);
-            return (
-              <li key={`${t.hash}-${t.kind}-${t.ruleId ?? ""}`} className="grid grid-cols-2 gap-x-6 gap-y-1 py-3 text-s md:grid-cols-[2fr_2fr_2fr_2fr]">
-                <span className={`font-bold ${t.kind === "protected" ? "text-guard" : ""}`}>
-                  {txLabel[t.kind]}
-                  {t.kind === "withdraw" && <span className="font-normal text-ash"> from {t.fromSafe ? "safe" : "active"}</span>}
-                </span>
-                <span className="tabular text-right md:text-left">
-                  {token ? `${formatAmount(t.amount, token.decimals, token.precision)} ${token.symbol}` : t.amount.toString()}
-                </span>
-                <span className="text-ash">{formatDate(t.timestamp)}</span>
-                <span className="text-right md:text-left">
-                  {t.eventId ? (
-                    <Link href={`/app/incidents/${t.eventId}?rule=${t.ruleId}`}>View incident</Link>
-                  ) : (
-                    <ExternalTx chainId={vaultChain.id} hash={t.hash} />
-                  )}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="mt-6 grid gap-8">
+          {days.map(([day, list]) => (
+            <div key={day}>
+              <h3 className="font-bold text-stone">{day}</h3>
+              <ul className="mt-3 grid gap-1">
+                {list.map((t) => {
+                  const token = tokenByAddress(t.token);
+                  const Icon = txIcon[t.kind];
+                  const special = t.kind === "protected" || t.kind === "recovered";
+                  return (
+                    <li
+                      key={`${t.hash}-${t.kind}-${t.ruleId ?? ""}`}
+                      className={`grid grid-cols-[auto_1fr_auto] items-center gap-4 rounded-md px-3 py-3 ${special ? "bg-fern" : ""}`}
+                    >
+                      <span aria-hidden className={`flex h-10 w-10 items-center justify-center rounded-full ${special ? "bg-ivory" : "bg-mint"}`}>
+                        <Icon size={18} />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-bold">
+                          {txLabel[t.kind]}
+                          {t.kind === "withdraw" && <span className="font-normal"> from {t.fromSafe ? "safe" : "main"}</span>}
+                        </span>
+                        <span className="block text-s">
+                          {formatTime(t.timestamp)}
+                          {" · "}
+                          {t.eventId ? (
+                            <Link href={`/app/incidents/${t.eventId}?rule=${t.ruleId}`} className="font-bold">
+                              See what happened
+                            </Link>
+                          ) : (
+                            <ExternalTx chainId={vaultChain.id} hash={t.hash} label="Details" />
+                          )}
+                        </span>
+                      </span>
+                      <span className="text-right font-bold tabular">
+                        {token ? `${formatAmount(t.amount, token.decimals, token.precision)} ${token.symbol}` : t.amount.toString()}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
       )}
-      <p className="mt-6 text-s text-ash">
-        Read directly from vault events on Base Sepolia. <ButtonLink href={addressUrl(vaultChain.id, env.vault ?? "")} variant="quiet" className="min-h-0! text-s!">Vault contract</ButtonLink>
-      </p>
     </section>
   );
 }
