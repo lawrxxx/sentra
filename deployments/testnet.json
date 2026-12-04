@@ -1,0 +1,6 @@
+{
+  "deployedAt": "2026-12-04T10:38:50Z",
+  "unichainSepolia": { "chainId": 1301, "mockRiskProtocol": "0x288278947B20913BB14206553144D092A839D715", "deployTx": "0x856dabfa1b33a68d23275fbb702107aef0b7c471c232b72c24c9fcf4367a6141", "deployBlock": 69528282 },
+  "reactiveLasna": { "chainId": 5318007, "sentraMonitor": "0x0Dad8d02b0adE468b882793ab05DE7C5C07DafEc", "deployTx": "0x9773c2eb7c6b6a3dd37e5661114c6d603ec338805e77e3b86feaa1530b86c748", "setVaultTx": "0x3158da2e926fec14d7442d217720ddfa594455dd179b5a77192d1a310fab9d47" },
+  "baseSepolia": { "chainId": 84532, "sentraVault": "0x5c1a3191Df47f1FE633ae2A53b6D0b63a54Bb4D9", "deployTx": "0x271f3e7091e46c2faf775389c0ef1e4f8ec701b5715bf80c99cfc256ea613405", "deployBlock": 67294277, "tUSD": "0x8d4E312Afe2c1dd059794478AF68F80eD5901b8D", "tETH": "0x918a831e38982D07a8B8A387bFf1e269d84a559F", "callbackProxy": "0x476F44b11F5C942c58f4c8E3d0300E5710743585" }
+}

@@ -62,7 +62,7 @@ docs/        ARCHITECTURE.md, DEPLOYMENT.md
 | `SentraVault` | Base Sepolia | Callback contract. Holds funds (active / safe balances), stores rules, authenticates callbacks, executes protective actions, records every outcome. |
 | `SentraTestToken` | Base Sepolia | tUSD (6 decimals) and tETH (18) test tokens with an hourly faucet. No value. |
 
-Deployed addresses: see [`deployments/testnet.json`](deployments/) after running the deploy script.
+Deployed testnet addresses: see [`deployments/`](deployments/) (Unichain Sepolia, Reactive Lasna, Base Sepolia).
 
 ### Execution integrity
 

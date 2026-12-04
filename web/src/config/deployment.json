@@ -1,9 +1,9 @@
 {
-  "protocol": "",
-  "protocolDeployBlock": "",
-  "monitor": "",
-  "vault": "",
-  "vaultDeployBlock": "",
-  "tUSD": "",
-  "tETH": ""
+  "protocol": "0x288278947B20913BB14206553144D092A839D715",
+  "protocolDeployBlock": "69528282",
+  "monitor": "0x0Dad8d02b0adE468b882793ab05DE7C5C07DafEc",
+  "vault": "0x5c1a3191Df47f1FE633ae2A53b6D0b63a54Bb4D9",
+  "vaultDeployBlock": "67294277",
+  "tUSD": "0x8d4E312Afe2c1dd059794478AF68F80eD5901b8D",
+  "tETH": "0x918a831e38982D07a8B8A387bFf1e269d84a559F"
 }
