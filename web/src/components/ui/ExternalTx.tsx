@@ -9,7 +9,7 @@ export function ExternalTx({ chainId, hash, label }: { chainId: SupportedChainId
       href={txUrl(chainId, hash)}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex items-center gap-1 text-s text-stone hover:text-charcoal"
+      className="inline-flex items-center gap-1 text-s text-muted hover:text-ink"
     >
       {label ?? `View on ${networks[chainId].explorerName}`} <ArrowUpRight size={15} aria-hidden className="shrink-0" />
     </a>

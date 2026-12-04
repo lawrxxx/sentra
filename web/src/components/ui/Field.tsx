@@ -9,6 +9,7 @@ export function Field({
   error,
   action,
   id,
+  large = false,
   ...props
 }: InputHTMLAttributes<HTMLInputElement> & {
   label: ReactNode;
@@ -17,6 +18,8 @@ export function Field({
   error?: string;
   /** Shown to the right of the label, such as a "use all" button. Kept outside the label so it doesn't take its name. */
   action?: ReactNode;
+  /** A bigger input for the amount on money screens. */
+  large?: boolean;
 }) {
   const auto = useId();
   const inputId = id ?? auto;
@@ -24,32 +27,36 @@ export function Field({
   return (
     <div>
       <div className="flex items-baseline justify-between gap-4">
-        <label htmlFor={inputId} className="font-bold">
+        <label htmlFor={inputId} className="text-s font-bold">
           {label}
         </label>
         {action && <span className="text-s">{action}</span>}
       </div>
-      <div className="mt-2 flex items-center rounded-md bg-ivory focus-within:outline-3 focus-within:outline-forest focus-within:outline-offset-2">
+      <div
+        className={`mt-1.5 flex items-center rounded-sm bg-sand focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-forest ${
+          error ? "outline-2 outline-clay" : ""
+        }`}
+      >
         <input
           id={inputId}
           aria-describedby={error || hint ? noteId : undefined}
           aria-invalid={error ? true : undefined}
-          className="tabular w-full min-w-0 rounded-md bg-transparent px-4 py-3.5 text-m outline-none placeholder:text-stone"
+          className={`tabular w-full min-w-0 bg-transparent px-3.5 outline-none placeholder:text-muted ${large ? "display py-2 text-xl" : "py-2.5"}`}
           {...props}
         />
         {suffix && (
-          <span aria-hidden className="shrink-0 pr-4 font-bold">
+          <span aria-hidden className="shrink-0 pr-3.5 font-bold text-muted">
             {suffix}
           </span>
         )}
       </div>
       {error ? (
-        <p id={noteId} role="alert" className="mt-2 text-s font-bold">
+        <p id={noteId} role="alert" className="mt-1.5 text-s font-bold text-clay">
           {error}
         </p>
       ) : (
         hint && (
-          <p id={noteId} className="mt-2 text-s text-stone">
+          <p id={noteId} className="mt-1.5 text-s text-muted">
             {hint}
           </p>
         )

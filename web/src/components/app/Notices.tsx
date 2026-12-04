@@ -8,12 +8,9 @@ import { networks } from "@/config/chains";
 export function ConfigNotice() {
   if (isConfigured) return null;
   return (
-    <div className="bg-fern">
-      <p className="mx-auto max-w-6xl px-5 py-3 text-s md:px-8">
-        <strong>Preview only.</strong> This copy of Sentra isn&apos;t linked to its contracts yet, so nothing here is
-        real.
-      </p>
-    </div>
+    <p className="mb-6 rounded-sm bg-blush px-4 py-3 text-s">
+      <strong>Preview only.</strong> This copy of Sentra isn&apos;t linked to its contracts yet, so nothing here is real.
+    </p>
   );
 }
 
@@ -21,21 +18,18 @@ export function NetworkNotice() {
   const { chainId, isConnected } = useConnection();
   if (!isConnected || chainId === undefined || chainId in networks) return null;
   return (
-    <div className="mx-auto max-w-6xl px-5 md:px-8">
-      <p className="mt-4 rounded-md bg-mint px-5 py-3 text-s">
-        <strong>Your wallet is on a different network.</strong> That&apos;s fine. Sentra will ask your wallet to switch
-        when you do something.
-      </p>
-    </div>
+    <p className="mb-6 rounded-sm bg-sand px-4 py-3 text-s">
+      <strong>Your wallet is on a different network.</strong> That&apos;s fine. Sentra will ask your wallet to switch when
+      you do something.
+    </p>
   );
 }
 
-export function TestnetStrip() {
+/** A quiet reminder at the foot of every app page. */
+export function TestnetNote() {
   return (
-    <p className="bg-mint">
-      <span className="mx-auto block max-w-6xl px-5 py-2 text-s md:px-8">
-        You&apos;re using the test version of Sentra. The tokens here have no real value.
-      </span>
+    <p className="mt-16 text-s text-muted">
+      You&apos;re using the test version of Sentra on public test networks. The tokens here have no real value.
     </p>
   );
 }

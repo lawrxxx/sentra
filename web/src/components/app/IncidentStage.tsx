@@ -1,6 +1,6 @@
 import type { Incident, Stage } from "@/hooks/useSentra";
 import { REASONS } from "@/lib/language";
-import { StatusIcon, type Tone } from "./States";
+import type { Tone } from "@/components/ui/Status";
 
 export const STAGE_COPY: Record<Stage, { label: string; tone: Tone; body: string }> = {
   detected: {
@@ -46,13 +46,4 @@ export function stageExplanation(incident: Incident) {
     return "Sentra saw the problem, but wasn't watching for this protection yet, so nothing was sent. Your money wasn't moved.";
   }
   return base;
-}
-
-export function StageLabel({ stage }: { stage: Stage }) {
-  const c = STAGE_COPY[stage];
-  return (
-    <span className="inline-flex items-center gap-2.5 font-bold">
-      <StatusIcon tone={c.tone} /> {c.label}
-    </span>
-  );
 }

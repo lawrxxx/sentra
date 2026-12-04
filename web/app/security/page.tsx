@@ -28,34 +28,32 @@ export default function Security() {
           <p>Protection is only worth having if you know exactly what it can and can&apos;t do. Here&apos;s all of it, without the fine print.</p>
         </PageIntro>
 
-        <section className="bg-mint">
-          <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 md:grid-cols-2 md:gap-16 md:px-8 md:py-24">
-            <div>
-              <h2 className="text-l font-bold">What Sentra can do</h2>
-              <ul className="mt-6 grid gap-4">
-                {can.map((t) => (
-                  <li key={t} className="grid grid-cols-[auto_1fr] gap-3">
-                    <span aria-hidden className="flex h-7 w-7 items-center justify-center rounded-full bg-forest text-ivory">
-                      <Check size={16} strokeWidth={3} />
-                    </span>
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h2 className="text-l font-bold">What Sentra can&apos;t do</h2>
-              <ul className="mt-6 grid gap-4">
-                {cannot.map((t) => (
-                  <li key={t} className="grid grid-cols-[auto_1fr] gap-3">
-                    <span aria-hidden className="flex h-7 w-7 items-center justify-center rounded-full bg-ivory">
-                      <X size={16} strokeWidth={3} />
-                    </span>
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
+        <section className="mx-auto grid max-w-6xl gap-1.5 px-5 pb-6 md:grid-cols-2 md:px-8">
+          <div className="rounded-md bg-leaf px-5 py-6 sm:px-7">
+            <h2 className="display text-l">What Sentra can do</h2>
+            <ul className="mt-4 grid gap-3">
+              {can.map((t) => (
+                <li key={t} className="grid grid-cols-[1.25rem_1fr] gap-3">
+                  <span aria-hidden className="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-forest text-card">
+                    <Check size={12} strokeWidth={3} />
+                  </span>
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="rounded-md bg-card px-5 py-6 sm:px-7">
+            <h2 className="display text-l">What Sentra can&apos;t do</h2>
+            <ul className="mt-4 grid gap-3">
+              {cannot.map((t) => (
+                <li key={t} className="grid grid-cols-[1.25rem_1fr] gap-3">
+                  <span aria-hidden className="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-sand">
+                    <X size={12} strokeWidth={3} />
+                  </span>
+                  {t}
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
@@ -70,7 +68,7 @@ export default function Security() {
           <p className="font-bold">You never share your recovery phrase or private key. Sentra will never ask for either.</p>
         </Passage>
 
-        <Passage title="How your money is kept" tone="mint">
+        <Passage title="How your money is kept">
           <p>
             Your money is held by the Sentra vault, a public program on Base Sepolia. It keeps two balances for you: your
             main balance, which your protection covers, and your safe balance, where protection moves money to. Both
@@ -88,7 +86,7 @@ export default function Security() {
           <p>We only say your money has moved once your vault has done it. Every move also records how many seconds it took.</p>
         </Passage>
 
-        <Passage title="When things don't go to plan" tone="mint">
+        <Passage title="When things don't go to plan">
           <p>
             Your vault turns down any request that arrives more than an hour after the problem started, because acting
             late on old news can do more harm than good. If that happens, or a transfer doesn&apos;t go through, your
@@ -105,7 +103,7 @@ export default function Security() {
           </p>
         </Passage>
 
-        <section className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-24">
+        <section className="mx-auto max-w-6xl px-5 py-10 md:px-8 md:py-14">
           <ButtonLink href="/app">Open the app</ButtonLink>
         </section>
       </main>

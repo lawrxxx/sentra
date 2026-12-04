@@ -1,49 +1,58 @@
 @import "tailwindcss";
-@import "@fontsource/bricolage-grotesque/400.css";
-@import "@fontsource/bricolage-grotesque/700.css";
+@import "@fontsource/onest/latin-400.css";
+@import "@fontsource/onest/latin-700.css";
+@import "@fontsource/newsreader/latin-400.css";
 
 /*
   Sentra design tokens
 
-  Two colour families, three shades each.
-    Warm neutrals: ivory (page), stone (quiet text), charcoal (text)
-    Greens:        mint (soft surface), fern (brand), forest (emphasis, actions)
+  Colour has a job, not a mood:
+    Neutrals  paper (page), card (raised surface), sand (quiet fill), muted (secondary text), ink (text)
+    Green     leaf (soft "protected" tint), forest (actions, and anything that means protected)
+    Clay      blush (soft "needs you" tint), clay (attention)
+  Green only appears where something is protected or is the thing to do next. Clay only appears
+  where something needs the person. Everything else is neutral.
 
-  Contrast: charcoal on any surface, stone on ivory and mint, ivory on forest, and charcoal on fern
-  all pass WCAG AA. Fern is never used for text.
+  Contrast: ink and muted pass WCAG AA on paper, card, sand, leaf and blush. Card text on forest
+  passes AA. Clay passes AA as text on paper, card and blush.
 
-  Four type sizes (s, m, l, xl). Two weights (400, 700). No motion.
+  Type: Newsreader (regular) for headings and headline money, Onest (regular, bold) for everything
+  else. Four sizes: s, m, l, xl. No motion.
 */
 @theme {
   --color-*: initial;
-  --color-ivory: #fcf8f1;
-  --color-stone: #67635a;
-  --color-charcoal: #22231f;
-  --color-mint: #e6efe0;
-  --color-fern: #a5cf9d;
-  --color-forest: #1d4632;
+  --color-paper: #f6f3ed;
+  --color-card: #fffdf9;
+  --color-sand: #e9e4da;
+  --color-muted: #5d605a;
+  --color-ink: #1d211f;
+  --color-leaf: #dfeadf;
+  --color-forest: #1f4a37;
+  --color-blush: #f5e3da;
+  --color-clay: #a4401f;
   --color-transparent: transparent;
   --color-current: currentColor;
 
   --text-*: initial;
-  --text-s: 0.9375rem;
+  --text-s: 0.875rem;
   --text-s--line-height: 1.45;
-  --text-m: 1.125rem;
-  --text-m--line-height: 1.5;
-  --text-l: clamp(1.5rem, 2.6vw, 2rem);
-  --text-l--line-height: 1.2;
-  --text-xl: clamp(2.6rem, 6vw, 4.75rem);
-  --text-xl--line-height: 1.02;
+  --text-m: 1rem;
+  --text-m--line-height: 1.55;
+  --text-l: 1.375rem;
+  --text-l--line-height: 1.25;
+  --text-xl: clamp(2.25rem, 4.6vw, 3.5rem);
+  --text-xl--line-height: 1.05;
 
   --font-weight-*: initial;
   --font-weight-normal: 400;
   --font-weight-bold: 700;
 
-  --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Onest", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Newsreader", ui-serif, Georgia, serif;
 
   --radius-*: initial;
+  --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 22px;
   --radius-full: 9999px;
 
   --shadow-*: initial;
@@ -51,8 +60,8 @@
 
 @layer base {
   html {
-    background: var(--color-ivory);
-    color: var(--color-charcoal);
+    background: var(--color-paper);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 100%;
     -webkit-font-smoothing: antialiased;
@@ -63,11 +72,6 @@
     line-height: var(--text-m--line-height);
     font-weight: 400;
   }
-  h1,
-  h2,
-  h3 {
-    letter-spacing: -0.015em;
-  }
   /* No motion anywhere: feedback is immediate. */
   *,
   *::before,
@@ -77,15 +81,15 @@
     scroll-behavior: auto !important;
   }
   :focus-visible {
-    outline: 3px solid var(--color-forest);
+    outline: 2px solid var(--color-forest);
     outline-offset: 3px;
   }
   .on-forest :focus-visible {
-    outline-color: var(--color-fern);
+    outline-color: var(--color-card);
   }
   ::selection {
-    background: var(--color-fern);
-    color: var(--color-charcoal);
+    background: var(--color-leaf);
+    color: var(--color-ink);
   }
   input,
   select,
@@ -98,7 +102,23 @@
     text-underline-offset: 0.2em;
     text-decoration-thickness: 1px;
   }
+}
+
+@layer components {
+  /* Headings and headline money share the display face. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    font-variant-numeric: lining-nums;
+  }
   .tabular {
     font-variant-numeric: lining-nums tabular-nums;
+  }
+  /* Small label above a figure or group. */
+  .eyebrow {
+    font-size: var(--text-s);
+    line-height: var(--text-s--line-height);
+    color: var(--color-muted);
   }
 }

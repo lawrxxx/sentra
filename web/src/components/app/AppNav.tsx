@@ -3,66 +3,110 @@
 import { Activity, FlaskConical, House, ShieldCheck, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Wordmark } from "@/components/ui/Wordmark";
+import { WalletButton } from "@/wallet/WalletPanel";
 
-const items: { href: string; label: string; short?: string; icon: typeof House; also?: string[] }[] = [
-  { href: "/app", label: "Home", icon: House },
-  { href: "/app/vault", label: "Money", icon: Wallet },
-  { href: "/app/rules", label: "Protection", short: "Protect", icon: ShieldCheck, also: ["/app/protect"] },
+const items = [
+  { href: "/app", label: "Home", icon: House, also: [] as string[] },
+  { href: "/app/vault", label: "Money", icon: Wallet, also: [] },
+  { href: "/app/rules", label: "Protect", icon: ShieldCheck, also: ["/app/protect"] },
   { href: "/app/activity", label: "Activity", icon: Activity, also: ["/app/incidents"] },
-  { href: "/app/testnet", label: "Try it", icon: FlaskConical },
 ];
+
+const TRY = "/app/testnet";
 
 function useActive() {
   const path = usePathname();
-  return (item: (typeof items)[number]) =>
-    item.href === "/app" ? path === "/app" : [item.href, ...(item.also ?? [])].some((h) => path.startsWith(h));
+  return (href: string, also: string[] = []) =>
+    href === "/app" ? path === "/app" : [href, ...also].some((h) => path === h || path.startsWith(`${h}/`));
 }
 
-/** Top navigation on larger screens. */
-export function AppNav() {
+/** Desktop: a calm column on the left with the four places, the demo, and the wallet. */
+export function Sidebar() {
   const isActive = useActive();
+  const tryActive = isActive(TRY);
   return (
-    <nav aria-label="App" className="hidden md:block">
-      <ul className="flex gap-1">
-        {items.map((item) => {
-          const active = isActive(item);
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={`block rounded-md px-4 py-2 font-bold no-underline ${active ? "bg-mint text-forest" : "text-stone hover:text-charcoal"}`}
-              >
-                {item.label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col px-4 py-6 lg:flex">
+      <div className="px-3">
+        <Wordmark href="/app" />
+      </div>
+      <nav aria-label="App" className="mt-10">
+        <ul className="grid gap-0.5">
+          {items.map(({ href, label, icon: Icon, also }) => {
+            const active = isActive(href, also);
+            return (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex items-center gap-3 rounded-sm px-3 py-2.5 no-underline ${
+                    active ? "bg-card font-bold text-ink" : "text-muted hover:bg-sand hover:text-ink"
+                  }`}
+                >
+                  <Icon size={19} strokeWidth={active ? 2.4 : 2} aria-hidden className={active ? "text-forest" : ""} />
+                  {label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <div className="mt-auto grid gap-4">
+        <Link
+          href={TRY}
+          aria-current={tryActive ? "page" : undefined}
+          className={`block rounded-sm px-3 py-3 no-underline ${tryActive ? "bg-card" : "hover:bg-sand"}`}
+        >
+          <span className="flex items-center gap-2 text-s font-bold">
+            <FlaskConical size={16} aria-hidden className="text-forest" /> Try Sentra
+          </span>
+          <span className="mt-0.5 block text-s text-muted">Test tokens, a demo protocol and a guided run-through.</span>
+        </Link>
+        <WalletButton placement="sidebar" />
+      </div>
+    </aside>
   );
 }
 
-/** Bottom tab bar on phones, within thumb reach. */
-export function MobileTabBar() {
+/** Phones and tablets: a slim header with the wallet, and a link into test mode. */
+export function MobileHeader() {
   const isActive = useActive();
   return (
-    <nav aria-label="App" className="fixed inset-x-0 bottom-0 z-20 bg-mint pb-[env(safe-area-inset-bottom)] md:hidden">
-      <ul className="grid grid-cols-5">
-        {items.map((item) => {
-          const active = isActive(item);
-          const Icon = item.icon;
+    <header className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-paper px-4 py-2.5 lg:hidden">
+      <Wordmark href="/app" />
+      <div className="flex items-center gap-1">
+        <Link
+          href={TRY}
+          aria-current={isActive(TRY) ? "page" : undefined}
+          className={`flex min-h-9 items-center gap-1.5 rounded-sm px-2.5 text-s font-bold no-underline ${isActive(TRY) ? "bg-card text-forest" : "text-muted hover:bg-sand"}`}
+        >
+          <FlaskConical size={16} aria-hidden /> Try
+        </Link>
+        <WalletButton placement="header" />
+      </div>
+    </header>
+  );
+}
+
+/** Four tabs within thumb reach. Try Sentra lives in the header so the bar stays light. */
+export function BottomNav() {
+  const isActive = useActive();
+  return (
+    <nav aria-label="App" className="fixed inset-x-0 bottom-0 z-30 bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <ul className="mx-auto grid max-w-md grid-cols-4">
+        {items.map(({ href, label, icon: Icon, also }) => {
+          const active = isActive(href, also);
           return (
-            <li key={item.href}>
+            <li key={href}>
               <Link
-                href={item.href}
+                href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex flex-col items-center gap-1 px-1 pb-2.5 pt-3 text-s no-underline ${active ? "font-bold text-forest" : "text-stone"}`}
+                className={`relative flex flex-col items-center gap-0.5 pb-2 pt-2.5 text-s no-underline ${active ? "font-bold text-forest" : "text-muted"}`}
               >
-                <span className={`flex h-8 w-12 items-center justify-center rounded-md ${active ? "bg-fern text-charcoal" : ""}`}>
-                  <Icon size={20} strokeWidth={active ? 2.5 : 2} aria-hidden />
-                </span>
-                {item.short ?? item.label}
+                {active && <span aria-hidden className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-forest" />}
+                <Icon size={21} strokeWidth={active ? 2.4 : 1.9} aria-hidden />
+                {label}
               </Link>
             </li>
           );

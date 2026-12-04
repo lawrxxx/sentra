@@ -1,8 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Check } from "lucide-react";
-import Link from "next/link";
+import { Check } from "lucide-react";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { getAbiItem, type AbiEvent, type Hex } from "viem";
@@ -10,9 +9,9 @@ import { useConnection } from "wagmi";
 import { mockRiskProtocolAbi } from "@/abi/MockRiskProtocol";
 import { sentraMonitorAbi } from "@/abi/SentraMonitor";
 import { sentraVaultAbi } from "@/abi/SentraVault";
-import { STAGE_COPY, stageExplanation } from "@/components/app/IncidentStage";
+import { NEEDS_ATTENTION, STAGE_COPY, stageExplanation } from "@/components/app/IncidentStage";
 import { destinationPhrase, protocolName } from "@/components/app/RuleSummary";
-import { LoadError, Loading, Message, RequireWallet, StatusIcon } from "@/components/app/States";
+import { Empty, LoadError, Loading, PageHeader, SectionHeading, StatusIcon, StatusText, TextLink, WalletGate } from "@/components/app/States";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { ExternalTx } from "@/components/ui/ExternalTx";
 import { TxStatus } from "@/components/ui/TxStatus";
@@ -28,11 +27,11 @@ import { kindLabel, kindPast, REASONS } from "@/lib/language";
 
 export default function IncidentPage() {
   return (
-    <RequireWallet purpose="Connect your wallet to see what happened with your protection.">
+    <WalletGate unlocks="Connect your wallet to see what happened with your protection.">
       <Suspense fallback={<Loading what="Piecing together what happened" />}>
         <IncidentDetail />
       </Suspense>
-    </RequireWallet>
+    </WalletGate>
   );
 }
 
@@ -96,9 +95,19 @@ function IncidentDetail() {
   if (incidents.error) return <LoadError error={incidents.error} />;
   if (!inc) {
     return (
-      <Message title="We couldn't find this one." action={<ButtonLink href="/app/activity">See your activity</ButtonLink>}>
-        It may belong to a different wallet, or be older than the history Sentra looks back through.
-      </Message>
+      <>
+        <PageHeader title="Not found" back={{ href: "/app/activity", label: "Activity" }} />
+        <Empty
+          title="We couldn't find this one."
+          action={
+            <ButtonLink href="/app/activity" size="s">
+              See your activity
+            </ButtonLink>
+          }
+        >
+          It may belong to a different wallet, or be older than the history Sentra looks back through.
+        </Empty>
+      </>
     );
   }
 
@@ -179,58 +188,64 @@ function IncidentDetail() {
     },
   ];
 
+  const heroTone = inc.stage === "completed" || inc.stage === "recovered" ? "bg-leaf" : NEEDS_ATTENTION.includes(inc.stage) ? "bg-blush" : "bg-card";
+
   return (
-    <div className="grid gap-14 md:gap-20">
-      <section>
-        <Link href="/app/activity" className="inline-flex items-center gap-2 font-bold text-stone no-underline hover:text-charcoal">
-          <ArrowLeft size={18} aria-hidden /> Activity
-        </Link>
-        <div className={`mt-8 rounded-lg p-6 md:p-10 ${inc.stage === "completed" || inc.stage === "recovered" ? "bg-fern" : "bg-mint"}`}>
-          <StatusIcon tone={copy.tone} size="l" />
-          <h1 className="mt-5 max-w-3xl text-l font-bold">{copy.label}</h1>
-          <p className="mt-3 max-w-2xl">{summary}</p>
-          <p className="mt-5 text-s">
-            {name} {kindPast(inc.signal.kind)} on {formatDate(inc.signal.timestamp)} ·{" "}
-            <Link href={`/app/rules/${inc.rule.id}`} className="font-bold">
-              See this protection
-            </Link>
-          </p>
-        </div>
-      </section>
+    <>
+      <PageHeader title={copy.label} back={{ href: "/app/activity", label: "Activity" }}>
+        <StatusText tone={copy.tone}>
+          {inc.stage === "completed" || inc.stage === "recovered" ? "Done" : NEEDS_ATTENTION.includes(inc.stage) ? "Needs you" : inc.stage === "skipped" ? "Didn't apply" : "In progress"}
+        </StatusText>
+      </PageHeader>
 
-      <Recovery inc={inc} />
-
-      <section className="grid gap-14 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-16">
-        <div>
-          <h2 className="text-l font-bold">What happened</h2>
-          <ol className="mt-6 grid gap-7">
-            {steps.map((s, i) => (
-              <li key={s.title} className="grid grid-cols-[auto_1fr] gap-4">
-                <span
-                  aria-hidden
-                  className={`flex h-9 w-9 items-center justify-center rounded-full font-bold ${s.done ? "bg-forest text-ivory" : "bg-mint text-stone"}`}
-                >
-                  {s.done ? <Check size={18} strokeWidth={3} /> : i + 1}
-                </span>
-                <div className={s.done ? "" : "text-stone"}>
-                  <p className="font-bold">{s.title}</p>
-                  <p className="mt-0.5">{s.body}</p>
-                  {s.done && (
-                    <p className="mt-1 flex flex-wrap gap-x-3 text-s text-stone">
-                      {s.at ? <span>{formatTime(s.at)}</span> : null}
-                      <span>{networks[s.chain].name}</span>
-                      <ExternalTx chainId={s.chain} hash={s.hash} label="Check it yourself" />
-                    </p>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(19rem,4fr)] lg:items-start">
         <div className="grid content-start gap-10">
-          <div>
-            <h2 className="text-l font-bold">Where your money is now</h2>
-            <p className="mt-3">
+          <section aria-label="Summary" className={`rounded-md px-5 py-5 sm:px-6 ${heroTone}`}>
+            <p className="display text-l">{summary}</p>
+            <p className="mt-3 text-s text-muted">
+              {name} {kindPast(inc.signal.kind)} on {formatDate(inc.signal.timestamp)}. <TextLink href={`/app/rules/${inc.rule.id}`}>See this protection</TextLink>
+            </p>
+          </section>
+
+          <Recovery inc={inc} />
+
+          <section aria-labelledby="steps">
+            <SectionHeading id="steps" title="What happened, step by step" />
+            <ol className="grid gap-1 sm:grid-cols-2">
+              {steps.map((s, i) => (
+                <li key={s.title} className={`grid grid-cols-[2rem_1fr] gap-3 rounded-sm px-3.5 py-4 sm:grid-cols-[2rem_1fr] ${s.done ? "bg-card" : "bg-paper"}`}>
+                  <span
+                    aria-hidden
+                    className={`flex h-8 w-8 items-center justify-center rounded-full text-s font-bold ${s.done ? "bg-forest text-card" : "bg-sand text-muted"}`}
+                  >
+                    {s.done ? <Check size={16} strokeWidth={3} /> : i + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <p className={`font-bold ${s.done ? "" : "text-muted"}`}>{s.title}</p>
+                    <p className="mt-0.5 text-s text-muted">{s.body}</p>
+                    {s.done && (
+                      <p className="mt-2 grid gap-0.5 text-s text-muted">
+                        <span>
+                          {s.at ? `${formatTime(s.at)} · ` : ""}
+                          {networks[s.chain].name}
+                        </span>
+                        <ExternalTx chainId={s.chain} hash={s.hash} label="Check it yourself" />
+                      </p>
+                    )}
+                    <span className="sr-only">{s.done ? "(done)" : "(not yet)"}</span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+
+        <div className="grid content-start gap-4 lg:sticky lg:top-10">
+          <section aria-labelledby="where" className="rounded-md bg-card px-5 py-5 sm:px-6">
+            <h2 id="where" className="display text-l">
+              Where your money is now
+            </h2>
+            <p className="mt-2 text-s">
               {inc.stage === "completed"
                 ? inc.rule.destKind === 0
                   ? `${amount(inc.execution!.amount)} is in your safe balance in Sentra.`
@@ -240,12 +255,10 @@ function IncidentDetail() {
                   : "Sentra didn't move your money this time. It's still in your main balance, unless you moved it yourself."}
             </p>
             <p className="mt-3">
-              <Link href="/app/vault" className="font-bold text-forest">
-                See your money
-              </Link>
+              <TextLink href="/app/vault">See your money</TextLink>
             </p>
-          </div>
-          <details className="rounded-lg bg-mint p-5 text-s">
+          </section>
+          <details className="rounded-md bg-card px-5 py-4 text-s sm:px-6">
             <summary className="cursor-pointer font-bold">Details for the curious</summary>
             <dl className="mt-4 grid gap-3">
               {inc.execution && <Tech label="Time to act">{formatDuration(inc.execution.latency)} from the warning to your money moving</Tech>}
@@ -255,23 +268,33 @@ function IncidentDetail() {
               {settings.data && <Tech label="Time limit">{formatDuration(settings.data.maxCallbackDelay)}</Tech>}
               <Tech label="Warning number">{inc.signal.sequence.toString()}</Tech>
               <Tech label="Warning type">{kindLabel(inc.signal.kind)}</Tech>
-              <Tech label="Event ID"><span className="break-all">{inc.eventId}</span></Tech>
-              <Tech label="Test protocol"><Addr chain={originChain.id} a={env.protocol} /></Tech>
-              <Tech label="Sentra watcher"><Addr chain={reactiveChain.id} a={env.monitor} /></Tech>
-              <Tech label="Your vault"><Addr chain={vaultChain.id} a={env.vault} /></Tech>
-              <Tech label="Delivery service"><Addr chain={vaultChain.id} a={settings.data?.callbackProxy ?? BASE_SEPOLIA_CALLBACK_PROXY} /></Tech>
+              <Tech label="Event ID">
+                <span className="break-all">{inc.eventId}</span>
+              </Tech>
+              <Tech label="Test protocol">
+                <Addr chain={originChain.id} a={env.protocol} />
+              </Tech>
+              <Tech label="Sentra watcher">
+                <Addr chain={reactiveChain.id} a={env.monitor} />
+              </Tech>
+              <Tech label="Your vault">
+                <Addr chain={vaultChain.id} a={env.vault} />
+              </Tech>
+              <Tech label="Delivery service">
+                <Addr chain={vaultChain.id} a={settings.data?.callbackProxy ?? BASE_SEPOLIA_CALLBACK_PROXY} />
+              </Tech>
             </dl>
           </details>
         </div>
-      </section>
-    </div>
+      </div>
+    </>
   );
 }
 
 function Tech({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-0.5 sm:grid-cols-[9rem_1fr] sm:gap-4">
-      <dt className="text-stone">{label}</dt>
+    <div className="grid gap-0.5">
+      <dt className="text-muted">{label}</dt>
       <dd className="tabular">{children}</dd>
     </div>
   );
@@ -293,17 +316,17 @@ function Recovery({ inc }: { inc: Incident }) {
   const amount = `${formatAmount(inc.rule.protectedAmount, token.decimals, token.precision)} ${token.symbol}`;
 
   const panel = (title: string, body: string, onClick: () => void, disabled: boolean, done: string) => (
-    <section className="grid gap-6 rounded-lg bg-mint p-6 md:grid-cols-[minmax(0,3fr)_auto] md:items-center md:p-8">
-      <div>
-        <p className="inline-flex items-center gap-2.5 text-l font-bold">
-          <StatusIcon tone="attention" /> {title}
-        </p>
-        <p className="mt-2 max-w-2xl">{body}</p>
-        <TxStatus phase={tx.phase} hash={tx.hash} error={tx.error} chainId={vaultChain.id} successText={done} />
+    <section aria-label="What you can do" className="rounded-md bg-blush px-5 py-5 sm:px-6">
+      <p className="flex items-center gap-2.5 font-bold text-clay">
+        <StatusIcon tone="attention" /> {title}
+      </p>
+      <p className="mt-2 max-w-2xl text-s">{body}</p>
+      <div className="mt-4">
+        <Button disabled={disabled || tx.busy} onClick={onClick}>
+          {tx.busy ? "Waiting for your wallet…" : "Move to safe balance"}
+        </Button>
       </div>
-      <Button disabled={disabled || tx.busy} onClick={onClick}>
-        {tx.busy ? "Waiting for your wallet…" : "Move to safe balance"}
-      </Button>
+      <TxStatus phase={tx.phase} hash={tx.hash} error={tx.error} chainId={vaultChain.id} successText={done} />
     </section>
   );
 

@@ -1,7 +1,8 @@
-import { ArrowUpRight, Check, CircleAlert, Clock } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { SupportedChainId } from "@/config/chains";
 import { networks, txUrl } from "@/config/chains";
 import type { TxPhase } from "@/hooks/useTx";
+import { StatusIcon } from "./Status";
 
 const text: Record<TxPhase, string> = {
   idle: "",
@@ -27,24 +28,23 @@ export function TxStatus({
   successText?: string;
 }) {
   if (phase === "idle") return null;
-  const Icon = phase === "success" ? Check : phase === "error" ? CircleAlert : Clock;
+  const tone = phase === "success" ? "good" : phase === "error" ? "attention" : "working";
   return (
-    <div role="status" aria-live="polite" className="mt-4 flex items-start gap-3 text-s">
-      <span
-        aria-hidden
-        className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
-          phase === "success" ? "bg-forest text-ivory" : phase === "error" ? "bg-charcoal text-ivory" : "bg-fern text-charcoal"
-        }`}
-      >
-        <Icon size={14} strokeWidth={2.5} />
+    <div
+      role="status"
+      aria-live="polite"
+      className={`mt-4 flex items-start gap-3 rounded-sm px-3.5 py-3 text-s ${phase === "success" ? "bg-leaf" : phase === "error" ? "bg-blush" : "bg-sand"}`}
+    >
+      <span className="mt-px">
+        <StatusIcon tone={tone} />
       </span>
-      <div>
+      <div className="min-w-0">
         <p className={phase === "error" || phase === "success" ? "font-bold" : ""}>
           {phase === "error" ? error : phase === "success" ? (successText ?? text.success) : text[phase]}
         </p>
         {hash && (
-          <a href={txUrl(chainId, hash)} target="_blank" rel="noreferrer" className="mt-0.5 inline-flex items-center gap-1 text-stone hover:text-charcoal">
-            View on {networks[chainId].explorerName} <ArrowUpRight size={15} aria-hidden />
+          <a href={txUrl(chainId, hash)} target="_blank" rel="noreferrer" className="mt-0.5 inline-flex items-center gap-1 text-muted hover:text-ink">
+            View on {networks[chainId].explorerName} <ArrowUpRight size={14} aria-hidden />
           </a>
         )}
       </div>

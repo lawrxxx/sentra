@@ -49,13 +49,20 @@ web/src/components/          ui primitives, marketing, app components
 
 ## Design system
 
-- Direction: a warm, light consumer finance app. Plain everyday language; technical detail only where it helps,
+- Direction: a calm, warm consumer finance app. Plain everyday language; technical detail only where it helps,
   tucked into "details" sections.
-- Typeface: Bricolage Grotesque, 400 and 700 only, self-hosted via Fontsource.
-- Four sizes: `text-s` 15px, `text-m` 18px, `text-l` fluid 24 to 32px, `text-xl` fluid display.
-- Two colour families, three shades each: warm neutrals ivory `#fcf8f1` / stone `#67635a` / charcoal `#22231f`, and
-  greens mint `#e6efe0` / fern `#a5cf9d` / forest `#1d4632`. Fern is a surface colour, never text. Tailwind's default
-  palette and sizes are disabled in `globals.css`.
-- Soft rounded corners (12px and 22px), no pills, no motion, no gradients, no shadows, no borders or dividers.
-- Hierarchy from spacing, scale and blocks of colour. Status always pairs colour with an icon.
-- Phones get a bottom tab bar; larger screens a top navigation.
+- Type: Newsreader (regular) for page titles, section headings and headline money; Onest (400 and 700) for
+  everything else. Both self-hosted via Fontsource. Four sizes: `text-s` 14px, `text-m` 16px, `text-l` 22px,
+  `text-xl` fluid 36 to 56px.
+- Colour has a job. Neutrals carry the page: paper `#f6f3ed`, card `#fffdf9`, sand `#e9e4da`, muted `#5d605a`,
+  ink `#1d211f`. Green means protected or "the thing to do next": leaf `#dfeadf`, forest `#1f4a37`. Clay means
+  something needs the person: blush `#f5e3da`, clay `#a4401f`. Tailwind's default palette and sizes are disabled
+  in `globals.css`.
+- Small radii (8px and 12px), no pills, no motion, no gradients, no shadows, no borders or dividers. Surfaces are
+  separated by paper and card tones; status always pairs colour with an icon.
+- Shared pieces: `ProtectionFlow` (watching, trigger, what moves, destination) wherever a protection appears;
+  `Timeline` for Home, Money history, Activity and rule history; `MoneyForm` for every money action;
+  `WalletGate` plus one wallet dialog, so a disconnected page keeps its own content and shows one compact
+  connect prompt.
+- Desktop: a left sidebar (four places, Try Sentra, wallet) and two-column pages with the action on the right.
+  Phones: a slim header (Try Sentra and wallet) and a four-tab bottom bar.

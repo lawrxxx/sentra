@@ -1,5 +1,5 @@
 import type { Rule } from "@/hooks/useSentra";
-import { StatusIcon, type Tone } from "./States";
+import { StatusText, type Tone } from "@/components/ui/Status";
 
 export type RuleState = "active" | "pending" | "inactive" | "unknown" | "expired";
 
@@ -8,6 +8,10 @@ export function ruleState(rule: Rule, now = Date.now() / 1000): RuleState {
   if (rule.expiresAt && rule.expiresAt < now) return "expired";
   if (rule.tracked === undefined) return "unknown";
   return rule.tracked ? "active" : "pending";
+}
+
+export function isOn(rule: Rule) {
+  return ["active", "pending", "unknown"].includes(ruleState(rule));
 }
 
 export const RULE_STATE_COPY: Record<RuleState, { label: string; explanation: string; tone: Tone }> = {
@@ -30,10 +34,8 @@ export function RuleStatusLabel({ rule, withExplanation = false }: { rule: Rule;
   const c = RULE_STATE_COPY[ruleState(rule)];
   return (
     <span className="block">
-      <span className="inline-flex items-center gap-2 font-bold">
-        <StatusIcon tone={c.tone} /> {c.label}
-      </span>
-      {withExplanation && <span className="mt-1.5 block text-stone">{c.explanation}</span>}
+      <StatusText tone={c.tone}>{c.label}</StatusText>
+      {withExplanation && <span className="mt-1 block text-muted">{c.explanation}</span>}
     </span>
   );
 }

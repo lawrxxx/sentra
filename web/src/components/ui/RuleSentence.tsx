@@ -1,20 +1,15 @@
 import type { ReactNode } from "react";
 
-type Surface = "light" | "fern" | "muted";
-
-function Slot({ value, placeholder, on }: { value?: ReactNode; placeholder: string; on: Surface }) {
+function Slot({ value, placeholder, muted }: { value?: ReactNode; placeholder: string; muted: boolean }) {
   if (value) {
-    return (
-      <strong className={`rounded-[6px] px-1.5 font-bold box-decoration-clone ${on === "fern" ? "bg-ivory" : on === "muted" ? "bg-mint" : "bg-fern"}`}>{value}</strong>
-    );
+    return <strong className={`font-bold ${muted ? "" : "text-forest"}`}>{value}</strong>;
   }
-  return <span className={`rounded-[6px] px-1.5 box-decoration-clone ${on === "fern" ? "bg-mint text-charcoal" : "bg-ivory text-stone"}`}>{placeholder}</span>;
+  return <span className="text-muted underline decoration-dotted decoration-2 underline-offset-4">{placeholder}</span>;
 }
 
 /**
- * A protection rule in plain words. Used everywhere a rule appears, so people always read
- * the same sentence: on the landing page, while setting up (it fills in as they choose),
- * and when managing their protection.
+ * A protection rule in plain words. While setting up, the sentence fills in as choices are made,
+ * so people always read exactly what they're agreeing to.
  */
 export function RuleSentence({
   protocol,
@@ -22,8 +17,8 @@ export function RuleSentence({
   share,
   token,
   destination,
-  size = "l",
-  on = "light",
+  size = "m",
+  muted = false,
 }: {
   protocol?: ReactNode;
   trigger?: ReactNode;
@@ -31,14 +26,14 @@ export function RuleSentence({
   token?: ReactNode;
   destination?: ReactNode;
   size?: "m" | "l";
-  /** The surface the sentence sits on, so highlights stay visible. "muted" is for protection that's off. */
-  on?: Surface;
+  /** For protection that's off. */
+  muted?: boolean;
 }) {
   return (
-    <p className={`${size === "l" ? "text-l" : "text-m"} leading-[1.6]!`}>
-      If <Slot value={protocol} placeholder="a protocol" on={on} /> <Slot value={trigger} placeholder="runs into trouble" on={on} />,
-      Sentra moves <Slot value={share} placeholder="some" on={on} /> of your <Slot value={token} placeholder="money" on={on} /> to{" "}
-      <Slot value={destination} placeholder="somewhere safe" on={on} />.
+    <p className={size === "l" ? "display text-l leading-[1.4]!" : "leading-[1.6]"}>
+      If <Slot value={protocol} placeholder="a protocol" muted={muted} /> <Slot value={trigger} placeholder="runs into trouble" muted={muted} />,
+      Sentra moves <Slot value={share} placeholder="some" muted={muted} /> of your <Slot value={token} placeholder="money" muted={muted} /> to{" "}
+      <Slot value={destination} placeholder="somewhere safe" muted={muted} />.
     </p>
   );
 }

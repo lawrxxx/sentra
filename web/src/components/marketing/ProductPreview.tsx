@@ -1,29 +1,54 @@
-import { RuleSentence } from "@/components/ui/RuleSentence";
-import { StatusIcon } from "@/components/app/States";
+import { Check, Lock } from "lucide-react";
+import { StatusText } from "@/components/ui/Status";
 
 /**
- * A still picture of Sentra's real home screen, drawn with the app's own components and example
+ * A still picture of Sentra's real home screen, drawn with the app's own pieces and example
  * numbers. It's always labelled as an example.
  */
 export function ProductPreview() {
   return (
-    <figure className="relative rounded-lg bg-fern px-5 pb-28 pt-6 sm:px-8 md:pb-24">
-      <figcaption className="text-s font-bold">An example of what you&apos;ll see</figcaption>
-      <div className="mt-5 rounded-lg bg-ivory p-5 sm:p-7">
-        <p className="text-s text-stone">Your protected money</p>
-        <p className="mt-1 text-l font-bold tabular">1,250.00 tUSD</p>
-        <p className="mt-5 inline-flex items-center gap-2.5 font-bold">
-          <StatusIcon tone="good" /> Sentra is watching.
+    <figure className="relative pb-16 sm:pb-12">
+      <figcaption className="sr-only">An example of the Sentra home screen</figcaption>
+      <div className="rounded-md bg-card p-5 pb-14 sm:p-7 sm:pb-16">
+        <p className="flex justify-between gap-3 text-s text-muted">
+          <span>Money in Sentra</span>
+          <span>Example with test tokens</span>
         </p>
-        <div className="mt-5 rounded-md bg-mint p-4">
-          <RuleSentence size="m" protocol="Harbor Lend" trigger="pauses withdrawals" share="all" token="tUSD" destination="your safe balance" />
+        <p className="display tabular mt-1 text-xl">
+          1,250.00 <span className="text-l text-muted">tUSD</span>
+        </p>
+        <div aria-hidden className="mt-5 flex h-2.5 gap-1">
+          <span className="block h-full w-[72%] rounded-full bg-forest" />
+          <span className="block h-full flex-1 rounded-full bg-leaf" />
+        </div>
+        <dl className="mt-3 grid grid-cols-2 gap-4 text-s">
+          <div>
+            <dt className="text-muted">Main balance</dt>
+            <dd className="tabular font-bold">900.00 tUSD</dd>
+          </div>
+          <div>
+            <dt className="flex items-center gap-1 text-muted">
+              <Lock size={12} aria-hidden /> Safe balance
+            </dt>
+            <dd className="tabular font-bold">350.00 tUSD</dd>
+          </div>
+        </dl>
+        <div className="mt-6 flex items-center justify-between gap-3 rounded-sm bg-paper px-4 py-3">
+          <span className="text-s">
+            <span className="block font-bold">Harbor Lend</span>
+            <span className="text-muted">If it pauses withdrawals</span>
+          </span>
+          <StatusText tone="good">Watching</StatusText>
         </div>
       </div>
-      <div className="absolute -bottom-6 left-4 right-4 rounded-lg bg-mint p-5 sm:left-auto sm:right-[-1rem] sm:w-[22rem] md:-bottom-8">
-        <p className="inline-flex items-center gap-2.5 font-bold">
-          <StatusIcon tone="good" /> Your funds were moved successfully
+      <div className="absolute bottom-0 left-4 right-4 flex items-start gap-3 rounded-md bg-forest px-4 py-4 text-card sm:left-auto sm:right-[-1.25rem] sm:w-[21rem]">
+        <span aria-hidden className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-card text-forest">
+          <Check size={12} strokeWidth={3} />
+        </span>
+        <p className="text-s">
+          <span className="block font-bold">Your funds were moved successfully</span>
+          <span className="opacity-90">Harbor Lend paused withdrawals. 900.00 tUSD went to your safe balance in 14 seconds.</span>
         </p>
-        <p className="mt-1.5 pl-[2.125rem] text-s">Harbor Lend paused withdrawals. 1,250.00 tUSD is now in your safe balance.</p>
       </div>
     </figure>
   );

@@ -1,26 +1,27 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { AppNav, MobileTabBar } from "@/components/app/AppNav";
-import { ConfigNotice, NetworkNotice, TestnetStrip } from "@/components/app/Notices";
-import { Wordmark } from "@/components/ui/Wordmark";
+import { BottomNav, MobileHeader, Sidebar } from "@/components/app/AppNav";
+import { ConfigNotice, NetworkNotice, TestnetNote } from "@/components/app/Notices";
 import { Providers } from "@/wallet/Providers";
-import { WalletButton } from "@/wallet/WalletPanel";
 
 export const metadata: Metadata = { title: { default: "Home", template: "%s · Sentra" } };
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <Providers>
-      <ConfigNotice />
-      <TestnetStrip />
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-4 md:px-8 md:py-5">
-        <Wordmark href="/app" />
-        <AppNav />
-        <WalletButton />
-      </header>
-      <NetworkNotice />
-      <main className="mx-auto max-w-6xl px-5 pb-32 pt-6 md:px-8 md:pb-24 md:pt-10">{children}</main>
-      <MobileTabBar />
+      <div className="lg:flex">
+        <Sidebar />
+        <div className="min-w-0 flex-1">
+          <MobileHeader />
+          <main className="mx-auto max-w-[72rem] px-4 pb-28 pt-4 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">
+            <ConfigNotice />
+            <NetworkNotice />
+            {children}
+            <TestnetNote />
+          </main>
+        </div>
+      </div>
+      <BottomNav />
     </Providers>
   );
 }

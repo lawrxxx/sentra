@@ -1,107 +1,112 @@
 "use client";
 
-import { Check, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Check, KeyRound, X } from "lucide-react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useConnect, useConnection, useConnectors, useDisconnect, useSwitchChain } from "wagmi";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { chains, networks } from "@/config/chains";
 import { errorMessage, shortAddress } from "@/lib/format";
 
-/** Connect / account control. Opens a small panel in place, no modal library. */
-export function WalletButton({ size = "small" }: { size?: "small" | "large" }) {
-  const { address, isConnected, status } = useConnection();
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+/**
+ * One wallet experience for the whole app. Any "Connect wallet" button opens the same dialog,
+ * so connecting looks and works the same wherever someone starts it.
+ */
+const WalletDialogContext = createContext<{ open: () => void }>({ open: () => {} });
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    const onClick = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("mousedown", onClick);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("mousedown", onClick);
-    };
-  }, [open]);
+export function useWalletDialog() {
+  return useContext(WalletDialogContext);
+}
 
-  // Close the panel once a connection is made.
+export function WalletDialogProvider({ children }: { children: ReactNode }) {
+  const [isOpen, setOpen] = useState(false);
+  const { isConnected } = useConnection();
+
+  // Close once a connection is made.
   const [wasConnected, setWasConnected] = useState(isConnected);
   if (wasConnected !== isConnected) {
     setWasConnected(isConnected);
     if (isConnected) setOpen(false);
   }
 
-  const small = size === "small" ? "min-h-11! px-4! text-s!" : "";
   return (
-    <div ref={ref} className="relative">
-      <Button
-        variant={isConnected ? "secondary" : "primary"}
-        className={small}
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-haspopup="dialog"
+    <WalletDialogContext.Provider value={{ open: () => setOpen(true) }}>
+      {children}
+      {isOpen && <WalletDialog onClose={() => setOpen(false)} />}
+    </WalletDialogContext.Provider>
+  );
+}
+
+function WalletDialog({ onClose }: { onClose: () => void }) {
+  const { isConnected } = useConnection();
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    const previous = document.activeElement as HTMLElement | null;
+    ref.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      previous?.focus?.();
+    };
+  }, [onClose]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
+      <div aria-hidden className="absolute inset-0 bg-ink/40" onClick={onClose} />
+      <div
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="wallet-dialog-title"
+        className="relative max-h-[90dvh] w-full overflow-y-auto rounded-t-md bg-card px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5 sm:max-w-md sm:rounded-md sm:p-7"
       >
-        {isConnected ? (
-          <>
-            <span aria-hidden className="block h-2.5 w-2.5 rounded-full bg-forest" />
-            <span className="tabular">{shortAddress(address)}</span>
-          </>
-        ) : status === "connecting" || status === "reconnecting" ? (
-          "Connecting…"
-        ) : (
-          "Connect wallet"
-        )}
-      </Button>
-      {open && (
-        <div
-          role="dialog"
-          aria-label={isConnected ? "Your wallet" : "Connect a wallet"}
-          className={`absolute z-30 mt-2 w-[min(23rem,calc(100vw-2.5rem))] rounded-lg bg-mint p-6 ${size === "large" ? "left-0 md:left-auto md:right-0" : "right-0"}`}
-        >
-          {isConnected ? <AccountPanel onDone={() => setOpen(false)} /> : <ConnectPanel onClose={() => setOpen(false)} />}
-        </div>
-      )}
+        <button onClick={onClose} aria-label="Close" className="absolute right-3 top-3 rounded-sm p-2 text-muted hover:bg-sand hover:text-ink">
+          <X size={20} aria-hidden />
+        </button>
+        {isConnected ? <AccountPanel onDone={onClose} /> : <ConnectPanel />}
+      </div>
     </div>
   );
 }
 
-function ConnectPanel({ onClose }: { onClose: () => void }) {
+function ConnectPanel() {
   const connectors = useConnectors();
   const connect = useConnect();
   return (
     <div>
-      <div className="flex items-start justify-between gap-4">
-        <p className="text-l font-bold">Connect your wallet</p>
-        <button onClick={onClose} aria-label="Close" className="-mr-2 -mt-1 rounded-md p-2 hover:bg-fern">
-          <X size={20} aria-hidden />
-        </button>
-      </div>
-      <p className="mt-2">Sentra uses it to see your money and to ask you before anything changes.</p>
-      <div className="mt-5 grid gap-2">
+      <h2 id="wallet-dialog-title" className="display pr-10 text-l">
+        Connect your wallet
+      </h2>
+      <p className="mt-2 text-muted">Sentra uses it to show your money and to ask you before anything changes.</p>
+      <div className="mt-6 grid gap-2">
         {(connectors as readonly unknown[]).length === 0 && (
-          <p className="rounded-md bg-ivory p-4">
+          <p className="rounded-sm bg-sand p-4 text-s">
             We couldn&apos;t find a wallet in this browser. Install one such as MetaMask or Rabby, then reload the page.
           </p>
         )}
-        {connectors.map((c) => (
-          <Button
+        {connectors.map((c, i) => (
+          <button
             key={c.uid}
-            variant="light"
-            className="justify-start!"
+            data-autofocus={i === 0 ? true : undefined}
             disabled={connect.isPending}
             onClick={() => connect.mutate({ connector: c })}
+            className="flex min-h-13 items-center justify-between gap-3 rounded-sm bg-sand px-4 text-left font-bold hover:bg-leaf disabled:cursor-wait"
           >
-            {connect.isPending ? "Check your wallet…" : c.name === "Injected" ? "Browser wallet" : c.name}
-          </Button>
+            {c.name === "Injected" ? "Browser wallet" : c.name}
+            <span className="text-s font-normal text-muted">{connect.isPending ? "Check your wallet…" : "Connect"}</span>
+          </button>
         ))}
       </div>
       {connect.error && (
-        <p role="alert" className="mt-3 text-s font-bold">
+        <p role="alert" className="mt-3 text-s font-bold text-clay">
           {errorMessage(connect.error)}
         </p>
       )}
-      <p className="mt-5 text-s text-stone">Sentra will never ask for your recovery phrase or private key.</p>
+      <p className="mt-6 flex items-start gap-2.5 text-s text-muted">
+        <KeyRound size={16} aria-hidden className="mt-0.5 shrink-0" />
+        Sentra will never ask for your recovery phrase or private key. Connecting only shares your public address.
+      </p>
     </div>
   );
 }
@@ -112,31 +117,37 @@ function AccountPanel({ onDone }: { onDone: () => void }) {
   const switchChain = useSwitchChain();
   return (
     <div>
-      <p className="text-s text-stone">Connected with {connector?.name === "Injected" ? "your browser wallet" : (connector?.name ?? "your wallet")}</p>
-      <p className="tabular mt-1 break-all font-bold">{address}</p>
+      <h2 id="wallet-dialog-title" className="display pr-10 text-l">
+        Your wallet
+      </h2>
+      <p className="mt-1 text-s text-muted">
+        Connected with {connector?.name === "Injected" ? "your browser wallet" : (connector?.name ?? "your wallet")}
+      </p>
+      <p className="tabular mt-3 break-all rounded-sm bg-sand px-3.5 py-2.5 text-s">{address}</p>
 
-      <p className="mt-6 font-bold">Networks</p>
-      <p className="mt-1 text-s">Sentra works across three test networks. Your wallet switches for you when needed.</p>
-      <ul className="mt-3 grid gap-1.5">
-        {chains.map((c) => {
+      <h3 className="mt-6 font-bold">Networks</h3>
+      <p className="mt-0.5 text-s text-muted">Sentra works across three test networks. Your wallet switches for you when needed.</p>
+      <ul className="mt-3 grid gap-1">
+        {chains.map((c, i) => {
           const active = c.id === chainId;
           return (
             <li key={c.id}>
               <button
-                className={`flex w-full items-center justify-between gap-3 rounded-md px-4 py-3 text-left ${active ? "bg-fern" : "bg-ivory hover:bg-fern"}`}
+                data-autofocus={i === 0 ? true : undefined}
+                className={`flex w-full items-center justify-between gap-3 rounded-sm px-3.5 py-2.5 text-left ${active ? "bg-leaf" : "hover:bg-sand"}`}
                 onClick={() => !active && switchChain.mutate({ chainId: c.id })}
                 disabled={switchChain.isPending}
               >
                 <span>
                   <span className="block text-s font-bold">{networks[c.id].name}</span>
-                  <span className="block text-s">{networks[c.id].role}</span>
+                  <span className="block text-s text-muted">{networks[c.id].role}</span>
                 </span>
                 {active ? (
-                  <span className="inline-flex items-center gap-1 text-s font-bold">
-                    <Check size={16} aria-hidden /> In use
+                  <span className="inline-flex items-center gap-1 text-s font-bold text-forest">
+                    <Check size={15} aria-hidden /> In use
                   </span>
                 ) : (
-                  <span className="text-s font-bold">Switch</span>
+                  <span className="text-s font-bold text-forest">Switch</span>
                 )}
               </button>
             </li>
@@ -144,13 +155,13 @@ function AccountPanel({ onDone }: { onDone: () => void }) {
         })}
       </ul>
       {switchChain.error && (
-        <p role="alert" className="mt-3 text-s font-bold">
+        <p role="alert" className="mt-3 text-s font-bold text-clay">
           {errorMessage(switchChain.error)}
         </p>
       )}
       <Button
-        variant="quiet"
-        className="mt-5 text-s!"
+        variant="secondary"
+        className="mt-6 w-full"
         onClick={() => {
           disconnect.mutate();
           onDone();
@@ -159,5 +170,40 @@ function AccountPanel({ onDone }: { onDone: () => void }) {
         Disconnect
       </Button>
     </div>
+  );
+}
+
+/** Opens the shared wallet dialog. */
+export function ConnectButton({ className = "", size = "m" }: { className?: string; size?: "m" | "s" }) {
+  const { open } = useWalletDialog();
+  const { status } = useConnection();
+  const busy = status === "connecting" || status === "reconnecting";
+  return (
+    <button className={buttonClass("primary", size, className)} onClick={open} aria-haspopup="dialog">
+      {busy ? "Connecting…" : "Connect wallet"}
+    </button>
+  );
+}
+
+/** The wallet control in the app's navigation: connect, or show who's connected. */
+export function WalletButton({ placement }: { placement: "sidebar" | "header" }) {
+  const { address, isConnected } = useConnection();
+  const { open } = useWalletDialog();
+  if (!isConnected) return <ConnectButton size="s" className={placement === "sidebar" ? "w-full" : ""} />;
+  return (
+    <button
+      onClick={open}
+      aria-haspopup="dialog"
+      aria-label={`Your wallet, ${shortAddress(address)}`}
+      className={`flex items-center gap-2.5 rounded-sm text-left hover:bg-sand ${placement === "sidebar" ? "w-full px-3 py-2.5" : "min-h-9 px-2.5"}`}
+    >
+      <span aria-hidden className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-leaf text-forest">
+        <span className="block h-2 w-2 rounded-full bg-forest" />
+      </span>
+      <span className="min-w-0">
+        {placement === "sidebar" && <span className="block text-s text-muted">Connected</span>}
+        <span className="tabular block text-s font-bold">{shortAddress(address)}</span>
+      </span>
+    </button>
   );
 }
