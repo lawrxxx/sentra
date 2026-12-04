@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@import "@fontsource/schibsted-grotesk/400.css";
+@import "@fontsource/schibsted-grotesk/700.css";
+
+/*
+  Sentra design tokens
+  Two colour families, three shades each:
+    neutral: ink (text, dark surfaces), ash (secondary text), paper (background)
+    guard:   guard (protection accent), sage (accent on dark), mist (quiet surface)
+  Four type sizes: s, m, l, xl. Two weights: 400 and 700.
+*/
+@theme {
+  --color-*: initial;
+  --color-ink: #191a17;
+  --color-ash: #6b6a63;
+  --color-paper: #f3f0e8;
+  --color-guard: #2f5b44;
+  --color-sage: #9bb8a0;
+  --color-mist: #dfe6da;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --text-*: initial;
+  --text-s: 0.875rem;
+  --text-s--line-height: 1.45;
+  --text-m: 1.0625rem;
+  --text-m--line-height: 1.55;
+  --text-l: 1.75rem;
+  --text-l--line-height: 1.2;
+  --text-xl: clamp(2.75rem, 6.4vw, 5.75rem);
+  --text-xl--line-height: 0.98;
+
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-bold: 700;
+
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-*: initial;
+  --radius-sm: 2px;
+
+  --shadow-*: initial;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-size: var(--text-m);
+    line-height: var(--text-m--line-height);
+    font-weight: 400;
+  }
+  /* No motion anywhere: feedback is immediate. */
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-guard);
+    outline-offset: 3px;
+  }
+  .on-ink :focus-visible {
+    outline-color: var(--color-sage);
+  }
+  ::selection {
+    background: var(--color-mist);
+    color: var(--color-ink);
+  }
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  /* Lining figures; Schibsted's tabular punctuation is too wide for dates and amounts. */
+  .tabular {
+    font-variant-numeric: lining-nums;
+  }
+}

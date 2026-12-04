@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Deploys Sentra across Unichain Sepolia (origin), Reactive Lasna (monitor) and Base Sepolia (vault),
+# wires them together, and writes deployments/testnet.json plus web/.env.deployment.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT/contracts"
+[ -f .env ] || { echo "contracts/.env missing (copy contracts/.env.example)"; exit 1; }
+set -a; source .env; set +a
+: "${PRIVATE_KEY:?}" "${UNICHAIN_SEPOLIA_RPC:?}" "${REACTIVE_LASNA_RPC:?}" "${BASE_SEPOLIA_RPC:?}" "${BASE_SEPOLIA_CALLBACK_PROXY:?}"
+MONITOR_FUNDING="${MONITOR_FUNDING:-2ether}"
+VAULT_FUNDING="${VAULT_FUNDING:-0.02ether}"
+PUBLIC_DEMO_COOLDOWN="${PUBLIC_DEMO_COOLDOWN:-120}"
+
+ORIGIN_CHAIN_ID=1301
+REACTIVE_CHAIN_ID=5318007
+DEST_CHAIN_ID=84532
+
+for rpc_var in UNICHAIN_SEPOLIA_RPC:$ORIGIN_CHAIN_ID REACTIVE_LASNA_RPC:$REACTIVE_CHAIN_ID BASE_SEPOLIA_RPC:$DEST_CHAIN_ID; do
+  var="${rpc_var%%:*}"; want="${rpc_var##*:}"
+  got="$(cast chain-id --rpc-url "${!var}")"
+  [ "$got" = "$want" ] || { echo "$var points at chain $got, expected $want"; exit 1; }
+done
+
+forge build
+
+create() { # rpc, contract, value, args...
+  local rpc="$1" contract="$2" value="$3"; shift 3
+  local extra=()
+  [ "$value" != "0" ] && extra+=(--value "$value")
+  if [ $# -gt 0 ]; then extra+=(--constructor-args "$@"); fi
+  forge create --broadcast --json --rpc-url "$rpc" --private-key "$PRIVATE_KEY" "$contract" "${extra[@]}"
+}
+field() { python3 -c "import json,sys; print(json.loads(sys.stdin.read())['$1'])"; }
+send() { cast send --json --rpc-url "$1" --private-key "$PRIVATE_KEY" "${@:2}" | field transactionHash; }
+block_of() { cast receipt --rpc-url "$1" "$2" blockNumber; }
+
+echo "1/4 Unichain Sepolia: MockRiskProtocol"
+out="$(create "$UNICHAIN_SEPOLIA_RPC" src/MockRiskProtocol.sol:MockRiskProtocol 0)"
+PROTOCOL="$(echo "$out" | field deployedTo)"; PROTOCOL_TX="$(echo "$out" | field transactionHash)"
+PROTOCOL_BLOCK="$(block_of "$UNICHAIN_SEPOLIA_RPC" "$PROTOCOL_TX")"
+for p in "harbor-lend:Harbor Lend" "meridian-swap:Meridian Swap" "northwind-staking:Northwind Staking"; do
+  slug="${p%%:*}"; name="${p#*:}"
+  send "$UNICHAIN_SEPOLIA_RPC" "$PROTOCOL" "listProtocol(bytes32,string)" "$(cast keccak "$slug")" "$name" >/dev/null
+done
+if [ "$PUBLIC_DEMO_COOLDOWN" != "0" ]; then
+  send "$UNICHAIN_SEPOLIA_RPC" "$PROTOCOL" "setPublicDemo(bool,uint256)" true "$PUBLIC_DEMO_COOLDOWN" >/dev/null
+fi
+
+echo "2/4 Reactive Lasna: SentraMonitor"
+out="$(create "$REACTIVE_LASNA_RPC" src/SentraMonitor.sol:SentraMonitor "$MONITOR_FUNDING" $ORIGIN_CHAIN_ID "$PROTOCOL" $DEST_CHAIN_ID)"
+MONITOR="$(echo "$out" | field deployedTo)"; MONITOR_TX="$(echo "$out" | field transactionHash)"
+
+echo "3/4 Base Sepolia: test tokens and SentraVault"
+out="$(create "$BASE_SEPOLIA_RPC" src/SentraTestToken.sol:SentraTestToken 0 "Sentra Test Dollar" tUSD 6 1000000000)"
+TUSD="$(echo "$out" | field deployedTo)"
+out="$(create "$BASE_SEPOLIA_RPC" src/SentraTestToken.sol:SentraTestToken 0 "Sentra Test Ether" tETH 18 1000000000000000000)"
+TETH="$(echo "$out" | field deployedTo)"
+out="$(create "$BASE_SEPOLIA_RPC" src/SentraVault.sol:SentraVault "$VAULT_FUNDING" "$BASE_SEPOLIA_CALLBACK_PROXY" "$MONITOR" $ORIGIN_CHAIN_ID "$PROTOCOL")"
+VAULT="$(echo "$out" | field deployedTo)"; VAULT_TX="$(echo "$out" | field transactionHash)"
+VAULT_BLOCK="$(block_of "$BASE_SEPOLIA_RPC" "$VAULT_TX")"
+send "$BASE_SEPOLIA_RPC" "$VAULT" "configureToken(address,bool,uint256)" "$TUSD" true 0 >/dev/null
+send "$BASE_SEPOLIA_RPC" "$VAULT" "configureToken(address,bool,uint256)" "$TETH" true 0 >/dev/null
+
+echo "4/4 Reactive Lasna: connect monitor to vault"
+SETVAULT_TX="$(send "$REACTIVE_LASNA_RPC" "$MONITOR" "setVault(address)" "$VAULT")"
+
+mkdir -p "$ROOT/deployments"
+cat > "$ROOT/deployments/testnet.json" <<JSON
+{
+  "deployedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "unichainSepolia": { "chainId": $ORIGIN_CHAIN_ID, "mockRiskProtocol": "$PROTOCOL", "deployTx": "$PROTOCOL_TX", "deployBlock": $PROTOCOL_BLOCK },
+  "reactiveLasna": { "chainId": $REACTIVE_CHAIN_ID, "sentraMonitor": "$MONITOR", "deployTx": "$MONITOR_TX", "setVaultTx": "$SETVAULT_TX" },
+  "baseSepolia": { "chainId": $DEST_CHAIN_ID, "sentraVault": "$VAULT", "deployTx": "$VAULT_TX", "deployBlock": $VAULT_BLOCK, "tUSD": "$TUSD", "tETH": "$TETH", "callbackProxy": "$BASE_SEPOLIA_CALLBACK_PROXY" }
+}
+JSON
+
+cat > "$ROOT/web/.env.deployment" <<ENV
+NEXT_PUBLIC_PROTOCOL_ADDRESS=$PROTOCOL
+NEXT_PUBLIC_PROTOCOL_DEPLOY_BLOCK=$PROTOCOL_BLOCK
+NEXT_PUBLIC_MONITOR_ADDRESS=$MONITOR
+NEXT_PUBLIC_VAULT_ADDRESS=$VAULT
+NEXT_PUBLIC_VAULT_DEPLOY_BLOCK=$VAULT_BLOCK
+NEXT_PUBLIC_TUSD_ADDRESS=$TUSD
+NEXT_PUBLIC_TETH_ADDRESS=$TETH
+ENV
+
+echo
+echo "Deployed. Addresses written to deployments/testnet.json and web/.env.deployment"
+cat "$ROOT/deployments/testnet.json"

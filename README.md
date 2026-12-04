@@ -1,0 +1,132 @@
+# sentra
+
+**your money. always guarded.**
+
+Sentra is consumer DeFi protection. You write one rule — *"if Harbor Lend enters emergency mode, move all of my
+tUSD to my safe balance"* — and Sentra carries it out on-chain when that event happens, without a server, a bot,
+or you being awake.
+
+Define your exit before you need it.
+
+---
+
+## How it works
+
+```
+Unichain Sepolia (1301)          Reactive Lasna (5318007)              Base Sepolia (84532)
+┌────────────────────┐   event   ┌─────────────────────────┐ callback  ┌──────────────────────┐
+│ MockRiskProtocol   │ ────────▶ │ SentraMonitor           │ ────────▶ │ SentraVault          │
+│ RiskSignal(...)    │           │ - checks origin         │  via the  │ - checks proxy +     │
+└────────────────────┘           │ - dedupes events        │  Reactive │   monitor address    │
+                                 │ - matches armed rules   │  callback │ - checks event id    │
+          RuleActivated/         │ - requests callback     │  proxy    │ - replay protection  │
+          RuleDeactivated  ◀──── │   (Omni requestCallback)│           │ - limits, deadline   │
+          (mirrored rule list)   └─────────────────────────┘           │ - moves funds        │
+                                                                       └──────────────────────┘
+```
+
+1. A user deposits test tokens into **SentraVault** (Base Sepolia) and creates a rule.
+2. The vault emits `RuleActivated`. **SentraMonitor** (Reactive Lasna) is subscribed to it and mirrors which rules
+   are armed for which protocol. The app shows a rule as *pending* until the monitor confirms it, then *active*.
+3. A protocol on Unichain Sepolia raises `RiskSignal`. Reactive Network delivers it to the monitor's `react()`.
+4. The monitor validates the origin chain, contract, topic and log shape, refuses duplicates, matches armed rules
+   and calls `SYSTEM.requestCallbackV_1_0(...)` — batches of up to 8 rules per callback.
+5. Reactive Network delivers the callback to the vault through the official Base Sepolia callback proxy. The vault
+   requires `msg.sender == callback proxy` **and** that the injected sender is the monitor, recomputes the event id,
+   rejects callbacks older than its deadline, re-checks each rule, applies limits and moves funds.
+6. Every step is recorded on-chain and the app reconstructs the full lifecycle from contract state and logs.
+
+Reactive Network is essential here: the risk happens on one chain and the funds live on another. Without it, a
+server would have to watch the first chain and act on the second.
+
+Built against the **Reactive Omni** interface (`reactive-lib-omni`, system contract
+`0x8888888888888888888888888888888888888888`, `requestCallbackV_1_0`, `onlySystem`, `onlyCallbackSender`),
+verified against the Reactive documentation sources.
+
+## Repository
+
+```
+contracts/   Foundry project: MockRiskProtocol, SentraMonitor, SentraVault, SentraTestToken + tests
+web/         Next.js app: landing, how it works, security, and the authenticated app
+scripts/     deploy.sh (all three networks), export-abis.mjs, local-relay.mjs (local dev only)
+deployments/ testnet.json written by deploy.sh
+docs/        ARCHITECTURE.md, DEPLOYMENT.md
+```
+
+## Contracts
+
+| Contract | Network | Role |
+| --- | --- | --- |
+| `MockRiskProtocol` | Unichain Sepolia | Stand-in for real protocols. Lists protocols, emits `RiskSignal(protocolId, kind, sequence, timestamp, note)`. Guardian-only, with an optional rate-limited public demo mode. Holds no funds. |
+| `SentraMonitor` | Reactive Lasna | Reactive contract. Subscribes to risk signals and to the vault's rule events, dedupes, matches, requests callbacks. |
+| `SentraVault` | Base Sepolia | Callback contract. Holds funds (active / safe balances), stores rules, authenticates callbacks, executes protective actions, records every outcome. |
+| `SentraTestToken` | Base Sepolia | tUSD (6 decimals) and tETH (18) test tokens with an hourly faucet. No value. |
+
+Deployed addresses: see [`deployments/testnet.json`](deployments/) after running the deploy script.
+
+### Execution integrity
+
+| Requirement | Where |
+| --- | --- |
+| Callback authentication | `onlyServiceProvider` (callback proxy) + `onlyCallbackSender(rvmSender)` (monitor) on `SentraVault.onRiskSignal` |
+| Reactive entry authentication | `onlySystem` on `SentraMonitor.react` |
+| Origin validation | Monitor checks chain id, contract, topic0 and `opCode` before decoding |
+| Duplicate event protection | Monitor keeps a dispatch record per event id and ignores repeats |
+| Event id validation | Vault recomputes `keccak256(originChainId, originContract, protocolId, kind, sequence)` and rejects mismatches |
+| Replay protection | Vault records an execution per `(eventId, ruleId)`; repeats emit `DuplicateIgnored` and do nothing |
+| Withdrawal limits | Per-rule share (bps) and max amount, plus an owner-set per-token cap per action |
+| Timestamp deadlines | Vault refuses actions arriving later than `maxCallbackDelay` (default 1 h) after the **origin block timestamp**; rule expiry is a timestamp; no block-count timers |
+| Rules can't fire retroactively | Rules created after the origin event are skipped |
+| Pending tracking | Rule pending/active from the monitor's mirror; incident stages detected → submitted → received → outcome |
+| Failure handling & recovery | Failed transfers and late actions leave funds in the active balance; `recover()` moves the covered amount to safe; `shield()` is always available; owner `redispatch()` is safe because the vault dedupes |
+| Latency | Every execution stores `block.timestamp − origin timestamp`; the app shows it per incident |
+| User control | Withdraw, shield and unshield are always open to the owner; protection can only move funds to the owner's safe balance, wallet, or an address the owner set |
+
+### Tests
+
+```bash
+cd contracts
+forge test
+```
+
+31 tests cover the full event → monitor → callback → vault flow (with a mock system contract and callback proxy that
+inject the sender like Reactive Network does), authentication of both entry points, forged event ids, look-alike
+origins, duplicate signals, replayed callbacks, redispatch, share / rule / vault limits, deadlines, expiry,
+retroactive rules, mirror lag, transfer failure and recovery, batching, and the origin protocol's access control.
+
+## Web app
+
+Next.js 16 (App Router), TypeScript, Tailwind CSS 4, wagmi 3, viem 2, lucide icons.
+
+- **No database.** Rules, balances, authorisations and execution state live in contracts; history comes from
+  contract state plus event logs read at exact block numbers; only UI state lives in the browser.
+- **Reads** go through `/api/rpc/[chainId]`, a read-only JSON-RPC proxy with a method allowlist, so provider keys
+  stay server-side and testnet RPC CORS limits don't matter. **Writes** are signed by the user's wallet.
+- **Honest states.** A detected event is never shown as a completed withdrawal; success is only shown after a
+  successful receipt; if contract addresses aren't configured the whole app shows a *demonstration state* banner.
+
+Screens: landing, how it works, security & transparency, overview dashboard, vault (deposit / withdraw / move to
+safe / history), 6-step protection setup, rules list and detail (edit, turn off, history), activity, incident
+detail with per-network transaction links and recovery, and test tools (faucet, simulate a risk signal).
+
+```bash
+cd web
+cp .env.example .env.local   # fill in addresses from web/.env.deployment
+npm install
+npm run dev
+```
+
+## Deploying
+
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): fund one testnet key on three networks, run `scripts/deploy.sh`,
+copy the printed env into Vercel (root directory `web`), and verify the flow end to end.
+
+## Limitations
+
+- Testnet only, not audited. Protocols are mocks; real integrations would replace `MockRiskProtocol` with
+  subscriptions to real protocols' own pause / emergency events.
+- Sentra reacts to signals a protocol publishes. It cannot prevent exploits or guarantee recovery.
+- Activity older than `NEXT_PUBLIC_LOG_LOOKBACK_BLOCKS` is not scanned for the vault transaction list (rule and
+  incident history read contract state and are unaffected). A larger history would use a log-friendly RPC provider
+  or a static indexer output, not a database.
+- The monitor tracks at most 64 armed rules per protocol (enforced in both contracts).
