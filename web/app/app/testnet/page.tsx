@@ -155,9 +155,22 @@ function GasStep({ base, uni }: { base?: bigint; uni?: bigint }) {
   return (
     <div>
       <p className="text-s text-muted">
-        Every action costs a tiny fee, paid in free test ETH. You need some on two networks. Search for a &quot;Base Sepolia faucet&quot; and a
-        &quot;Unichain Sepolia faucet&quot; to get it.
+        Every action costs a tiny fee, paid in free test ETH. You need a little on two networks; about 0.01 ETH on each is plenty.
       </p>
+      <ul className="mt-3 grid gap-1 text-s">
+        {[
+          { href: "https://console.optimism.io/faucet", label: "Superchain faucet", note: "Base Sepolia and Unichain Sepolia in one place" },
+          { href: "https://portal.cdp.coinbase.com/products/faucet", label: "Coinbase faucet", note: "Base Sepolia" },
+          { href: "https://docs.unichain.org/docs/tools/faucets", label: "Unichain's faucet list", note: "Unichain Sepolia" },
+        ].map((f) => (
+          <li key={f.href}>
+            <a href={f.href} target="_blank" rel="noreferrer" className="font-bold">
+              {f.label}
+            </a>
+            <span className="text-muted"> · {f.note}</span>
+          </li>
+        ))}
+      </ul>
       <dl className="mt-4 grid gap-1.5 sm:grid-cols-2">
         {[
           { chain: vaultChain.id, value: base, use: "For adding money and protection" },
