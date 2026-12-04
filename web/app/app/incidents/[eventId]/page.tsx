@@ -188,7 +188,7 @@ function IncidentDetail() {
     },
   ];
 
-  const heroTone = inc.stage === "completed" || inc.stage === "recovered" ? "bg-limewash" : NEEDS_ATTENTION.includes(inc.stage) ? "bg-coralwash" : "bg-navy";
+  const heroTone = inc.stage === "completed" || inc.stage === "recovered" ? "bg-greenwash" : NEEDS_ATTENTION.includes(inc.stage) ? "bg-coralwash" : "bg-navy";
 
   return (
     <>
@@ -218,7 +218,7 @@ function IncidentDetail() {
                 <li key={s.title} className={`grid grid-cols-[2rem_1fr] gap-3 rounded-sm px-3.5 py-4 sm:grid-cols-[2rem_1fr] ${s.done ? "bg-navy" : "bg-night"}`}>
                   <span
                     aria-hidden
-                    className={`flex h-8 w-8 items-center justify-center rounded-full text-s font-bold ${s.done ? "bg-lime text-night" : "bg-slate text-muted"}`}
+                    className={`flex h-8 w-8 items-center justify-center rounded-full text-s font-bold ${s.done ? "bg-green text-night" : "bg-slate text-muted"}`}
                   >
                     {s.done ? <Check size={16} strokeWidth={3} /> : i + 1}
                   </span>

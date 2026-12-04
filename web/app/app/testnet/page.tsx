@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, FlaskConical, Radio } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import type { Hex } from "viem";
 import { useConnection } from "wagmi";
@@ -38,6 +38,22 @@ export default function TestnetPage() {
       <PageHeader title="Try Sentra">
         See protection work from start to finish, with free test tokens and demo protocols you can cause trouble for. About five minutes.
       </PageHeader>
+      <div className="mb-8 grid gap-2 sm:grid-cols-2">
+        <p className="flex items-start gap-3 rounded-sm bg-navy px-4 py-3.5 text-s">
+          <FlaskConical size={18} aria-hidden className="mt-0.5 shrink-0 text-amber" />
+          <span>
+            <span className="block font-bold">Pretend</span>
+            <span className="text-muted">The protocols are demos, and the tokens are free test tokens with no value.</span>
+          </span>
+        </p>
+        <p className="flex items-start gap-3 rounded-sm bg-navy px-4 py-3.5 text-s">
+          <Radio size={18} aria-hidden className="mt-0.5 shrink-0 text-lime" />
+          <span>
+            <span className="block font-bold">Real</span>
+            <span className="text-muted">Every step is a real transaction on public test networks, and Sentra reacts exactly as it would for real.</span>
+          </span>
+        </p>
+      </div>
       <WalletGate
         unlocks="Connect your wallet to start. Everything here uses free test tokens with no real value."
         preview={

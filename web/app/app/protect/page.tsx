@@ -405,7 +405,7 @@ function Wizard() {
               <button
                 onClick={activate}
                 disabled={tx.busy}
-                className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-sm bg-navy px-5 font-bold text-fg hover:bg-limewash disabled:cursor-not-allowed disabled:opacity-70"
+                className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-sm bg-night px-5 font-bold text-fg hover:bg-navy active:translate-y-px disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {tx.busy ? "Waiting for your wallet…" : "Turn on protection"}
               </button>
@@ -416,7 +416,10 @@ function Wizard() {
           ) : (
             <div className="rounded-md bg-navy px-5 py-5">
               <p className="eyebrow">Your protection so far</p>
-              <div className="mt-3">
+              <div className="mt-2 text-l">
+                <RuleSentence protocol={flow.protocol} trigger={flow.trigger} share={flow.share} token={flow.token} destination={step >= 3 ? destWords : undefined} />
+              </div>
+              <div className="mt-5">
                 <ProtectionFlow parts={flow} stacked />
               </div>
             </div>
@@ -453,7 +456,9 @@ function Activated({ ruleId }: { ruleId: bigint }) {
   const ready = state === "active";
   return (
     <div className="mx-auto max-w-2xl py-4">
-      <StatusIcon tone={ready ? "good" : "working"} size="l" />
+      <span className={`inline-flex rounded-full ${ready ? "animate-settle" : ""}`}>
+        <StatusIcon tone={ready ? "good" : "working"} size="l" />
+      </span>
       <h1 className="display mt-5 text-xl">{ready ? "You're all set." : "Almost there."}</h1>
       <p className="mt-3">
         {ready

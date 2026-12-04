@@ -118,6 +118,8 @@ function Feed() {
           <p className="font-bold">Reading this page</p>
           <ul className="mt-3 grid gap-2.5">
             <li><StatusText tone="done">Done</StatusText><span className="block text-s text-muted">Finished and recorded on the network.</span></li>
+            <li><StatusText tone="good">Watching</StatusText><span className="block text-s text-muted">Sentra is keeping an eye on a protocol for you.</span></li>
+            <li><StatusText tone="triggered">Protection triggered</StatusText><span className="block text-s text-muted">A warning you chose appeared, and Sentra is acting on it.</span></li>
             <li><StatusText tone="working">In progress</StatusText><span className="block text-s text-muted">Sentra is still working on it. Your money hasn&apos;t moved yet.</span></li>
             <li><StatusText tone="attention">Needs you</StatusText><span className="block text-s text-muted">Something didn&apos;t go to plan. Open it to see what you can do.</span></li>
           </ul>

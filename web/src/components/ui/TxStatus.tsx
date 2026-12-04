@@ -28,12 +28,12 @@ export function TxStatus({
   successText?: string;
 }) {
   if (phase === "idle") return null;
-  const tone = phase === "success" ? "good" : phase === "error" ? "attention" : "working";
+  const tone = phase === "success" ? "done" : phase === "error" ? "attention" : "working";
   return (
     <div
       role="status"
       aria-live="polite"
-      className={`mt-4 flex items-start gap-3 rounded-sm px-3.5 py-3 text-s ${phase === "success" ? "bg-limewash" : phase === "error" ? "bg-coralwash" : "bg-slate"}`}
+      className={`mt-4 flex items-start gap-3 rounded-sm px-3.5 py-3 text-s ${phase === "success" ? "bg-greenwash" : phase === "error" ? "bg-coralwash" : "bg-amberwash"} animate-arrive`}
     >
       <span className="mt-px">
         <StatusIcon tone={tone} />
