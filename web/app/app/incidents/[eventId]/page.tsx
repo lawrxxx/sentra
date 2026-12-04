@@ -209,6 +209,8 @@ function IncidentDetail() {
 
           <Recovery inc={inc} />
 
+          <Speed inc={inc} />
+
           <section aria-labelledby="steps">
             <SectionHeading id="steps" title="What happened, step by step" />
             <ol className="grid gap-1 sm:grid-cols-2">
@@ -288,6 +290,43 @@ function IncidentDetail() {
         </div>
       </div>
     </>
+  );
+}
+
+/**
+ * How long each hop took, from the block clocks of the three networks. Only shown once the vault has acted,
+ * so every figure is a measured one. Block clocks tick in whole seconds, so a hop can read as 0.
+ */
+function Speed({ inc }: { inc: Incident }) {
+  const done = inc.stage === "completed" ? inc.execution!.executedAt : undefined;
+  if (!inc.dispatch || !done) return null;
+  const noticed = Math.max(0, inc.dispatch.handledAt - inc.signal.timestamp);
+  const acted = Math.max(0, done - inc.dispatch.handledAt);
+  const total = Math.max(0, done - inc.signal.timestamp);
+  const secs = (n: number) => (n === 1 ? "1 second" : `${n} seconds`);
+  const hops = [
+    { label: "Warning raised", where: networks[originChain.id].name, value: formatTime(inc.signal.timestamp) },
+    { label: "Sentra noticed it", where: networks[reactiveChain.id].name, value: `${secs(noticed)} later` },
+    { label: "Your vault acted", where: networks[vaultChain.id].name, value: `${secs(acted)} later` },
+  ];
+  return (
+    <section aria-labelledby="speed" className="rounded-md bg-card px-5 py-5 sm:px-6">
+      <SectionHeading id="speed" title="How fast it was" />
+      <p className="display tabular text-xl">{secs(total)}</p>
+      <p className="mt-1 text-s text-muted">from the warning to your vault acting, with nobody needing to be awake.</p>
+      <ol className="mt-5 grid gap-1 sm:grid-cols-3">
+        {hops.map((h) => (
+          <li key={h.label} className="rounded-sm bg-paper px-3.5 py-3">
+            <p className="font-bold">{h.label}</p>
+            <p className="tabular text-s">{h.value}</p>
+            <p className="text-s text-muted">{h.where}</p>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-4 text-s text-muted">
+        Times come from each network&apos;s own block clock, which counts in whole seconds, so each step is accurate to about a second.
+      </p>
+    </section>
   );
 }
 

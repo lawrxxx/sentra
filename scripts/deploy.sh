@@ -93,6 +93,20 @@ for p in "harbor-lend:Harbor Lend" "meridian-swap:Meridian Swap" "northwind-stak
   slug="${p%%:*}"; name="${p#*:}"
   send "$UNICHAIN_SEPOLIA_RPC" "$PROTOCOL" "listProtocol(bytes32,string)" "$(cast keccak "$slug")" "$name" >/dev/null
 done
+# A listing transaction can be dropped by a lagging public RPC without an error (this happened to harbor-lend on
+# the first testnet deployment), so check every listing on chain and retry any that are missing.
+for p in "harbor-lend:Harbor Lend" "meridian-swap:Meridian Swap" "northwind-staking:Northwind Staking"; do
+  slug="${p%%:*}"; name="${p#*:}"; id="$(cast keccak "$slug")"
+  for attempt in 1 2 3; do
+    status="$(cast call --rpc-url "$UNICHAIN_SEPOLIA_RPC" "$PROTOCOL" "getProtocol(bytes32)((string,uint8,uint64,uint256,uint8))" "$id" | python3 -c 'import sys,re; print(re.findall(r"\b(\d+)\b", sys.stdin.read().split(",",1)[1])[0])')"
+    [ "$status" != "0" ] && break
+    if [ "$attempt" = 3 ]; then echo "Could not list $slug" >&2; exit 1; fi
+    echo "  $slug is not listed yet; sending listProtocol again"
+    sleep 5
+    send "$UNICHAIN_SEPOLIA_RPC" "$PROTOCOL" "listProtocol(bytes32,string)" "$id" "$name" >/dev/null || true
+    sleep 5
+  done
+done
 if [ "$PUBLIC_DEMO_COOLDOWN" != "0" ]; then
   send "$UNICHAIN_SEPOLIA_RPC" "$PROTOCOL" "setPublicDemo(bool,uint256)" true "$PUBLIC_DEMO_COOLDOWN" >/dev/null
 fi

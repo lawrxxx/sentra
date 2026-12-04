@@ -21,7 +21,7 @@
 // protocol (the deployer is) or public demo mode must be on, in which case runs are spaced by its cooldown.
 
 import { createRequire } from "node:module";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -81,6 +81,9 @@ const pc = Object.fromEntries(Object.entries(chains).map(([k, c]) => [k, createP
 const protocolAbi = parseAbi([
   "function raiseSignal(bytes32 protocolId, uint8 kind, string note) returns (uint256)",
   "function guardians(address) view returns (bool)",
+  "function owner() view returns (address)",
+  "function listProtocol(bytes32 protocolId, string name)",
+  "function getProtocol(bytes32) view returns ((string name, uint8 status, uint64 lastSignalAt, uint256 lastSequence, uint8 lastKind))",
   "function canRaise(address account, bytes32 protocolId) view returns (bool allowed, uint256 availableAt)",
   "event RiskSignal(bytes32 indexed protocolId, uint8 indexed kind, uint256 indexed sequence, uint256 timestamp, string note)",
 ]);
@@ -176,6 +179,21 @@ async function send(where, request) {
   const receipt = await retry(() => pc[where].waitForTransactionReceipt({ hash, timeout: 120_000 }));
   if (receipt.status !== "success") throw new Error(`${request.functionName} reverted: ${hash}`);
   return receipt;
+}
+
+const PROTOCOL_NAMES = { "harbor-lend": "Harbor Lend", "meridian-swap": "Meridian Swap", "northwind-staking": "Northwind Staking" };
+
+/** The deploy script lists three demo protocols. If one is missing (a dropped transaction) and this key owns the
+ *  protocol contract, list it now; otherwise stop with a clear message. */
+async function ensureListed() {
+  const p = await pc.origin.readContract({ address: A.protocol, abi: protocolAbi, functionName: "getProtocol", args: [PROTOCOL_ID] });
+  if (p.status !== 0) return;
+  const owner = await pc.origin.readContract({ address: A.protocol, abi: protocolAbi, functionName: "owner" });
+  if (owner.toLowerCase() !== account.address.toLowerCase() || !PROTOCOL_NAMES[PROTOCOL_SLUG]) {
+    throw new Error(`Protocol "${PROTOCOL_SLUG}" is not listed on ${A.protocol}, and this key cannot list it.`);
+  }
+  log(`Protocol "${PROTOCOL_SLUG}" is not listed on the origin contract; listing it`);
+  await send("origin", { address: A.protocol, abi: protocolAbi, functionName: "listProtocol", args: [PROTOCOL_ID, PROTOCOL_NAMES[PROTOCOL_SLUG]] });
 }
 
 /** Finds (or creates) an active rule of this account that watches PROTOCOL_ID for KIND and moves 100% to the safe balance. */
@@ -355,6 +373,20 @@ function summarize(results) {
   };
 }
 
+function history() {
+  const dir = join(ROOT, "deployments", "latency");
+  let files = [];
+  try {
+    files = readdirSync(dir).filter((f) => f.endsWith(".json")).sort();
+  } catch {
+    return [];
+  }
+  return files.map((f) => {
+    const r = JSON.parse(readFileSync(join(dir, f), "utf8"));
+    return { file: `deployments/latency/${f}`, attempted: r.summary.attempted, completed: r.summary.completed, total: r.summary.blockTimestampSeconds.total };
+  });
+}
+
 function markdown(report) {
   const s = report.summary;
   const fmt = (x) => (x ? `${x.min} / ${x.median} / ${x.max}` : "n/a");
@@ -412,6 +444,14 @@ function markdown(report) {
     "Full hashes, blocks, timestamps and the system contract's own callback records are in",
     `\`${report.file}\`.`,
     "",
+    "## Every recorded measurement",
+    "",
+    "Each run of the script is kept, including ones where every attempt failed.",
+    "",
+    "| File | Attempts | Completed | Total latency (min / median / max s) |",
+    "| - | - | - | - |",
+    ...history().map((h) => `| \`${h.file}\` | ${h.attempted} | ${h.completed} | ${h.total ? `${h.total.min} / ${h.total.median} / ${h.total.max}` : "n/a"} |`),
+    "",
   ];
   return lines.join("\n");
 }
@@ -433,6 +473,7 @@ async function main() {
     log(`Monitor: ${(Number(await pc.reactive.getBalance({ address: A.monitor })) / 1e18).toFixed(4)} lREACT, debt ${monDebt}. Vault: ${(Number(await pc.dest.getBalance({ address: A.vault })) / 1e18).toFixed(5)} ETH, debt ${vaultDebt}`);
     if (monDebt > 0n || vaultDebt > 0n) log("WARNING: a contract in debt is not served by Reactive Network; runs will fail until it is topped up.");
 
+    await ensureListed();
     const ruleId = await ensureRule();
     await waitTracked(ruleId);
     const guardian = await pc.origin.readContract({ address: A.protocol, abi: protocolAbi, functionName: "guardians", args: [account.address] });
@@ -454,7 +495,7 @@ async function main() {
         const originHash = await wallet.origin.writeContract({ address: A.protocol, abi: protocolAbi, functionName: "raiseSignal", args: [PROTOCOL_ID, KIND, `Sentra latency run ${i + 1}`] });
         rec = await trace({ originHash, ruleId, sentAt });
       } catch (e) {
-        rec = { ok: false, stage: "setup", error: String(e.shortMessage || e.message || e).slice(0, 200) };
+        rec = { ok: false, stage: "setup", error: String(e.shortMessage || e.message || e).replace(/\s+/g, " ").slice(0, 200) };
       }
       runs.push(rec);
       log(rec.ok ? `  completed: total ${rec.latency.total}s (detect ${rec.latency.eventToDetection}s, deliver ${rec.latency.callbackToVaultAction}s) seen after ${rec.observed?.vaultSeenMs} ms` : `  FAILED at ${rec.stage} ${rec.error ?? ""}`);
