@@ -28,9 +28,12 @@ An earlier batch of 5 attempts failed before any signal was raised: the test pro
 listed on chain, because a listing transaction was dropped during deployment. Those failures are kept in the
 evidence. The deploy script now verifies every listing.
 
-**How precise this is.** Block timestamps count whole seconds, and Base Sepolia produces a block every 2 s.
-Each chain keeps its own clock: in 7 of 15 runs, Lasna's block was stamped one second *before* Unichain's. So each
-hop is accurate to about ±1–2 s. We do not claim sub-second figures, and we did not substitute block time for
+**How precise this is.** Unichain Sepolia and Reactive Lasna block timestamps count whole seconds (their blocks are
+~1 s and ~1.09 s apart). Base Sepolia produces a block every 0.2 s and its RPC also returns a millisecond block
+timestamp (`timestampMs`), so the vault end of each run is known to 0.1 s. Measured that way (origin block second →
+Base block millisecond), the 16 runs including the one started from the website took 1.0 / 1.6 / 2.0 s
+(min / median / max). Each chain keeps its own clock: in 7 of 15 runs, Lasna's block was stamped one second *before* Unichain's. So the origin
+end is accurate to about ±1 s. We do not claim sub-second figures, and we did not substitute block time for
 end-to-end time.
 
 ## The scenario
@@ -85,12 +88,14 @@ This comparison is **reasoned from documented properties, not measured**. We did
 | Origin → reaction, as measured | 0 s (±1) in 15 / 15 runs | Not measured | Not measured |
 | Single point of failure | Funding of the two contracts | Same | The bot's uptime, keys and RPC |
 
-In our runs, the reactive hop never added a whole second. Almost all remaining time was the destination chain
-including the callback, which is bounded by Base Sepolia's 2 s blocks. A reaction waits on average half a block
-interval for the next block: about 0.5 s with ~1 s blocks, about 3.5 s with ~7 s blocks. That makes Omni's hop about
-3 s faster on average, and up to about 6 s in the worst case. This is inferred from the documented block times, not measured. The destination hop can't be made faster by
-Sentra: it is the same block time any withdrawal on that chain gets. So the reactive hop is the part of the path a
-protection service controls, and on Omni it is close to the floor.
+In our runs, the reactive hop (Unichain block → Lasna block) never added a whole second. Most of the remaining
+time is the callback's delivery: from the Lasna block to the Base block took 1.6–2.6 s (Lasna second → Base
+millisecond), even though Base Sepolia makes a block every 0.2 s. So that hop is not bounded by Base's block time; it is
+Reactive Network relaying the callback and Base including it. Sentra does not control that relay.
+
+On the reactive hop itself, a reaction waits on average half a block interval for the next block: about 0.5 s with
+~1 s blocks, about 3.5 s with ~7 s blocks. That makes Omni's hop about 3 s faster on average, and up to about 6 s in
+the worst case. This is inferred from the documented block times, not measured.
 
 ## Technical audit
 

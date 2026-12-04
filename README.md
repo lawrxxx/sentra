@@ -14,8 +14,10 @@ Define your exit before you need it.
 
 15 out of 15 live runs: a guardian's "exploit reported" or "emergency mode" signal on Unichain Sepolia was picked up by
 Sentra's reactive contract on Reactive Lasna in the same second, by block clocks. The vault on Base Sepolia moved the
-user's funds to their safe balance **1–2 s after the origin event** (median 1 s, block timestamps, ±1–2 s resolution).
-Every hash is in [docs/EVIDENCE.md](docs/EVIDENCE.md). The scenario, the audit, the comparison and the remaining
+user's funds to their safe balance **1.0–2.0 s after the origin event** (median 1.6 s; Unichain block second → Base
+block millisecond, so ±1 s at the origin end). A 16th run, started from the live website, took 1.6 s.
+Every hash is in [docs/EVIDENCE.md](docs/EVIDENCE.md), and a verified submission summary (contracts, one full loop,
+latency method) is in [docs/SUBMISSION.md](docs/SUBMISSION.md). The scenario, the audit, the comparison and the remaining
 gaps are in [docs/TRACK.md](docs/TRACK.md).
 
 **Live app:** https://sentra-web-zeta.vercel.app (testnets only; test tokens have no value)
@@ -77,7 +79,7 @@ contracts/   Foundry project: MockRiskProtocol, SentraMonitor, SentraVault, Sent
 web/         Next.js app: landing, how it works, security, and the authenticated app
 scripts/     deploy.sh (all three networks), export-abis.mjs, local-relay.mjs (local dev only)
 deployments/ testnet.json written by deploy.sh
-docs/        ARCHITECTURE.md, DEPLOYMENT.md
+docs/        ARCHITECTURE.md, DEPLOYMENT.md, TRACK.md, EVIDENCE.md, SUBMISSION.md
 ```
 
 ## Contracts
@@ -111,8 +113,12 @@ Deployed testnet addresses: see [`deployments/`](deployments/) (Unichain Sepolia
 
 ### Tests
 
+The Solidity dependencies (`reactive-lib-omni`, `forge-std`, `openzeppelin-contracts`) are git submodules, so clone
+with them:
+
 ```bash
-cd contracts
+git clone --recursive https://github.com/lawrxxx/sentra.git
+cd sentra/contracts
 forge test
 ```
 

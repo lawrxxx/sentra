@@ -411,7 +411,7 @@ function markdown(report) {
     `| Callback request → vault action (Lasna block → Base block) | ${fmt(s.blockTimestampSeconds.callbackToVaultAction)} |`,
     `| **Total: origin event → funds in safe balance** | **${fmt(s.blockTimestampSeconds.total)}** |`,
     "",
-    "Block timestamps have one-second resolution, Base Sepolia produces a block every 2 s and the three chains keep their own clocks, so",
+    "Unichain and Lasna block timestamps have one-second resolution (Base Sepolia makes 0.2 s blocks) and the three chains keep their own clocks, so",
     "each hop is accurate to roughly ±1–2 s and a hop can read as 0, or even −1 when Lasna's clock is slightly behind Unichain's.",
     "The vault also records its own on-chain latency",
     "(`Execution.latency` = Base block time − origin timestamp), shown per run below.",
