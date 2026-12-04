@@ -1,0 +1,58 @@
+name: Measure latency
+
+# Run by hand from the Actions tab. Raises real risk signals on Unichain Sepolia with the PRIVATE_KEY secret
+# (the deployer, a guardian on the test protocol), follows each one through Reactive Lasna to the vault on
+# Base Sepolia, and commits the measured hashes, timestamps and latencies to deployments/latency/ and
+# docs/EVIDENCE.md. Failed attempts are recorded too.
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Number of signals to raise
+        default: "5"
+      kind:
+        description: "Signal kind: 0 emergency mode, 1 withdrawals paused, 2 exploit reported"
+        default: "2"
+      protocol:
+        description: Protocol slug
+        default: harbor-lend
+
+permissions:
+  contents: write
+
+concurrency:
+  group: measure-latency
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install viem
+        run: npm ci --prefix web --ignore-scripts --no-audit --no-fund
+
+      - name: Measure
+        env:
+          PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
+        run: node scripts/measure-latency.mjs --runs "${{ inputs.runs }}" --kind "${{ inputs.kind }}" --protocol "${{ inputs.protocol }}"
+
+      - name: Summary
+        if: always()
+        run: '[ -f docs/EVIDENCE.md ] && cat docs/EVIDENCE.md >> "$GITHUB_STEP_SUMMARY" || true'
+
+      - name: Commit evidence
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deployments/latency docs/EVIDENCE.md 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Record live latency measurements"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done

@@ -1,24 +1,24 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.29;
 
-import { Test, Vm } from "forge-std/Test.sol";
-import { IPayable } from "@reactive/src/interfaces/IPayable.sol";
-import { IReactive } from "@reactive/src/interfaces/IReactive.sol";
-import { AbstractPayer } from "@reactive/src/base/AbstractPayer.sol";
-import { AbstractCallback } from "@reactive/src/base/AbstractCallback.sol";
-import { ERC20 } from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import {Test, Vm} from "forge-std/Test.sol";
+import {IPayable} from "@reactive/src/interfaces/IPayable.sol";
+import {IReactive} from "@reactive/src/interfaces/IReactive.sol";
+import {AbstractPayer} from "@reactive/src/base/AbstractPayer.sol";
+import {AbstractCallback} from "@reactive/src/base/AbstractCallback.sol";
+import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 
-import { MockRiskProtocol } from "../src/MockRiskProtocol.sol";
-import { SentraMonitor } from "../src/SentraMonitor.sol";
-import { SentraVault } from "../src/SentraVault.sol";
-import { SentraTestToken } from "../src/SentraTestToken.sol";
-import { MockSystemContract, MockCallbackProxy } from "./mocks/ReactiveMocks.sol";
+import {MockRiskProtocol} from "../src/MockRiskProtocol.sol";
+import {SentraMonitor} from "../src/SentraMonitor.sol";
+import {SentraVault} from "../src/SentraVault.sol";
+import {SentraTestToken} from "../src/SentraTestToken.sol";
+import {MockSystemContract, MockCallbackProxy} from "./mocks/ReactiveMocks.sol";
 
 /// @dev Token whose transfers to a blocked address revert, to exercise failed protective actions.
 contract BlockingToken is ERC20 {
     mapping(address => bool) public blocked;
 
-    constructor() ERC20("Blocking", "BLK") { }
+    constructor() ERC20("Blocking", "BLK") {}
 
     function mint(address to, uint256 amount) external {
         _mint(to, amount);
@@ -68,7 +68,8 @@ contract SentraTest is Test {
         protocol.listProtocol(MERIDIAN, "Meridian Swap");
 
         monitor = new SentraMonitor(ORIGIN, address(protocol), DEST);
-        vault = new SentraVault(IPayable(payable(address(proxy))), address(monitor), ORIGIN, address(protocol));
+        vault =
+            new SentraVault(IPayable(payable(address(proxy))), address(monitor), ORIGIN, address(protocol));
         monitor.setVault(address(vault));
 
         usd = new SentraTestToken("Sentra Test Dollar", "tUSD", 6, 10_000e6);
@@ -89,7 +90,11 @@ contract SentraTest is Test {
         vm.stopPrank();
     }
 
-    function _toRecord(Vm.Log memory l, uint256 chainId) internal pure returns (IReactive.LogRecord memory r) {
+    function _toRecord(Vm.Log memory l, uint256 chainId)
+        internal
+        pure
+        returns (IReactive.LogRecord memory r)
+    {
         r.chainId = chainId;
         r.contractAddress = l.emitter;
         r.opCode = l.topics.length;
@@ -134,7 +139,9 @@ contract SentraTest is Test {
     {
         vm.recordLogs();
         vm.prank(who);
-        id = vault.createRule(address(usd), protocolId, mask, bps, max, SentraVault.Destination.SafeBalance, address(0), 0);
+        id = vault.createRule(
+            address(usd), protocolId, mask, bps, max, SentraVault.Destination.SafeBalance, address(0), 0
+        );
         _relayLogs();
     }
 
@@ -209,8 +216,9 @@ contract SentraTest is Test {
     function test_walletDestinationSendsTokensOut() public {
         vm.recordLogs();
         vm.prank(alice);
-        uint256 id =
-            vault.createRule(address(usd), HARBOR, 7, 5_000, 0, SentraVault.Destination.Wallet, address(0), 0);
+        uint256 id = vault.createRule(
+            address(usd), HARBOR, 7, 5_000, 0, SentraVault.Destination.Wallet, address(0), 0
+        );
         _relayLogs();
         uint256 before = usd.balanceOf(alice);
         vm.warp(block.timestamp + 1);
@@ -234,6 +242,50 @@ contract SentraTest is Test {
         assertEq(_safe(makeAddr(string(abi.encode(uint256(9))))), 10e6);
     }
 
+    /// @dev Reactive Network caps a reactive transaction at 900,000 gas. With the most rules a protocol can
+    ///      have (64, all matching), react() plus its 8 callback requests must stay well under that, and each
+    ///      callback (8 rules) must fit the callback gas limit after the proxy's own overhead (~130k).
+    ///      The mock system contract stores each request, which costs more than emitting an event, so this
+    ///      overestimates the request cost; the live per-request cost is measured by scripts/measure-latency.mjs.
+    function test_worstCaseFitsReactiveAndCallbackGasLimits() public {
+        for (uint256 i = 0; i < 64; i++) {
+            address u = makeAddr(string(abi.encode("gas", i)));
+            _fund(u, 10e6);
+            _createRule(u, HARBOR, 7, 10_000, 0);
+        }
+        vm.warp(block.timestamp + 1);
+        vm.recordLogs();
+        vm.prank(deployer);
+        protocol.raiseSignal(HARBOR, 2, "gas");
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        IReactive.LogRecord memory r = _toRecord(logs[logs.length - 1], ORIGIN);
+        // First pass with the request stubbed out: the monitor's own work (matching, bookkeeping, encoding).
+        uint256 snap = vm.snapshotState();
+        vm.mockCall(SYSTEM_ADDR, abi.encodeWithSelector(MockSystemContract.requestCallbackV_1_0.selector), "");
+        vm.prank(SYSTEM_ADDR);
+        uint256 g = gasleft();
+        monitor.react(r);
+        uint256 ownGas = g - gasleft();
+        emit log_named_uint("react() own gas, 64 rules / 8 callback requests", ownGas);
+        // Live Lasna measurements put a callback request well under 50k; 8 of them plus this must fit.
+        assertLt(ownGas + 8 * 50_000, 900_000, "react() must fit the 900k reactive gas cap");
+        vm.clearMockedCalls();
+        vm.revertToState(snap);
+
+        vm.prank(SYSTEM_ADDR);
+        monitor.react(r);
+        MockSystemContract.Request memory q = system.getRequest(0);
+        g = gasleft();
+        proxy.deliver(q.sender, q.recipient, q.gasLimit, q.payload);
+        uint256 cbGas = g - gasleft();
+        emit log_named_uint("callback gas, 8 rules", cbGas);
+        assertLt(
+            cbGas + 130_000,
+            monitor.callbackGasLimit(),
+            "callback must fit the gas limit after proxy overhead"
+        );
+    }
+
     // ------------------------------------------------------------------ authentication
 
     function test_reactOnlyCallableBySystem() public {
@@ -249,7 +301,9 @@ contract SentraTest is Test {
         ids[0] = id;
         bytes32 eventId = vault.computeEventId(HARBOR, 0, 1);
         vm.prank(attacker);
-        vm.expectRevert(abi.encodeWithSelector(AbstractPayer.NotAuthorized.selector, attacker, address(proxy)));
+        vm.expectRevert(
+            abi.encodeWithSelector(AbstractPayer.NotAuthorized.selector, attacker, address(proxy))
+        );
         vault.onRiskSignal(address(monitor), HARBOR, 0, 1, block.timestamp, eventId, ids);
     }
 
@@ -271,7 +325,9 @@ contract SentraTest is Test {
         assertFalse(ok);
         assertEq(
             ret,
-            abi.encodeWithSelector(AbstractCallback.CallbackNotAuthorized.selector, attacker, address(monitor))
+            abi.encodeWithSelector(
+                AbstractCallback.CallbackNotAuthorized.selector, attacker, address(monitor)
+            )
         );
         assertEq(_active(alice), 1_000e6);
     }
@@ -442,8 +498,9 @@ contract SentraTest is Test {
         blk.approve(address(vault), type(uint256).max);
         vault.deposit(address(blk), 100e18);
         vm.recordLogs();
-        uint256 id =
-            vault.createRule(address(blk), HARBOR, 1, 10_000, 0, SentraVault.Destination.CustomAddress, sink, 0);
+        uint256 id = vault.createRule(
+            address(blk), HARBOR, 1, 10_000, 0, SentraVault.Destination.CustomAddress, sink, 0
+        );
         vm.stopPrank();
         _relayLogs();
 
@@ -556,15 +613,25 @@ contract SentraTest is Test {
     function test_invalidRulesRejected() public {
         vm.startPrank(alice);
         vm.expectRevert(SentraVault.InvalidRule.selector);
-        vault.createRule(address(usd), HARBOR, 0, 10_000, 0, SentraVault.Destination.SafeBalance, address(0), 0);
+        vault.createRule(
+            address(usd), HARBOR, 0, 10_000, 0, SentraVault.Destination.SafeBalance, address(0), 0
+        );
         vm.expectRevert(SentraVault.InvalidRule.selector);
-        vault.createRule(address(usd), HARBOR, 8, 10_000, 0, SentraVault.Destination.SafeBalance, address(0), 0);
+        vault.createRule(
+            address(usd), HARBOR, 8, 10_000, 0, SentraVault.Destination.SafeBalance, address(0), 0
+        );
         vm.expectRevert(SentraVault.InvalidRule.selector);
-        vault.createRule(address(usd), HARBOR, 1, 10_001, 0, SentraVault.Destination.SafeBalance, address(0), 0);
+        vault.createRule(
+            address(usd), HARBOR, 1, 10_001, 0, SentraVault.Destination.SafeBalance, address(0), 0
+        );
         vm.expectRevert(SentraVault.InvalidRule.selector);
-        vault.createRule(address(usd), HARBOR, 1, 100, 0, SentraVault.Destination.CustomAddress, address(0), 0);
+        vault.createRule(
+            address(usd), HARBOR, 1, 100, 0, SentraVault.Destination.CustomAddress, address(0), 0
+        );
         vm.expectRevert(SentraVault.UnsupportedToken.selector);
-        vault.createRule(address(0xdead), HARBOR, 1, 100, 0, SentraVault.Destination.SafeBalance, address(0), 0);
+        vault.createRule(
+            address(0xdead), HARBOR, 1, 100, 0, SentraVault.Destination.SafeBalance, address(0), 0
+        );
         vm.stopPrank();
     }
 
