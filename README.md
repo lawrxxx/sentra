@@ -18,6 +18,25 @@ user's funds to their safe balance **1–2 s after the origin event** (median 1 
 Every hash is in [docs/EVIDENCE.md](docs/EVIDENCE.md). The scenario, the audit, the comparison and the remaining
 gaps are in [docs/TRACK.md](docs/TRACK.md).
 
+**Live app:** https://sentra-web-zeta.vercel.app (testnets only; test tokens have no value)
+
+## Deployed contracts
+
+| Contract | Network | Address |
+| --- | --- | --- |
+| MockRiskProtocol (origin) | Unichain Sepolia (1301) | [`0x288278947B20913BB14206553144D092A839D715`](https://unichain-sepolia.blockscout.com/address/0x288278947B20913BB14206553144D092A839D715) |
+| SentraMonitor (reactive) | Reactive Lasna (5318007) | [`0x0Dad8d02b0adE468b882793ab05DE7C5C07DafEc`](https://lasna.reactscan.net/address/0x0Dad8d02b0adE468b882793ab05DE7C5C07DafEc) |
+| SentraVault (destination) | Base Sepolia (84532) | [`0x5c1a3191Df47f1FE633ae2A53b6D0b63a54Bb4D9`](https://base-sepolia.blockscout.com/address/0x5c1a3191Df47f1FE633ae2A53b6D0b63a54Bb4D9) |
+| tUSD / tETH (test tokens) | Base Sepolia (84532) | [`0x8d4E…1b8D`](https://base-sepolia.blockscout.com/address/0x8d4E312Afe2c1dd059794478AF68F80eD5901b8D) / [`0x918a…559F`](https://base-sepolia.blockscout.com/address/0x918a831e38982D07a8B8A387bFf1e269d84a559F) |
+
+### One full run, hop by hop
+
+| Step | Network | Transaction | Block time |
+| --- | --- | --- | --- |
+| Risk signal raised | Unichain Sepolia | [`0xd3a4deb4…3f985b`](https://unichain-sepolia.blockscout.com/tx/0xd3a4deb4dc6b7752fe82fe1ebed5c6d14e7e25f2bac8447926728ea1093f985b) | t |
+| Monitor reacts, requests callback | Reactive Lasna | [`0x2c01c255…3775fa`](https://lasna.reactscan.net/tx/0x2c01c2553fac26a84d18e54d6ebfec334bbc882345829f7de551898b133775fa) | t |
+| Vault verifies and moves funds | Base Sepolia | [`0xa575e645…ac62f2`](https://base-sepolia.blockscout.com/tx/0xa575e64555457a5bbe24cb2f9889958ec29de25fbd493e512434ce1bd9ac62f2) | t + 1 s |
+
 ## How it works
 
 ```

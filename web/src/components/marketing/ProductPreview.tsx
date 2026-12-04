@@ -47,7 +47,7 @@ export function ProductPreview() {
         </span>
         <p className="text-s">
           <span className="block font-bold">Your funds were moved successfully</span>
-          <span className="opacity-90">Harbor Lend paused withdrawals. 900.00 tUSD went to your safe balance in 14 seconds.</span>
+          <span className="opacity-90">Harbor Lend paused withdrawals. 900.00 tUSD went to your safe balance 2 seconds after the warning.</span>
         </p>
       </div>
     </figure>

@@ -79,7 +79,7 @@ export default function Home() {
             <p className="eyebrow font-bold">When something goes wrong</p>
             <h2 className="display mt-2 text-xl">You don&apos;t have to be the first to notice.</h2>
             <p className="mt-4 max-w-md text-muted">
-              When a protocol gets into trouble, people rush for the exit. Sentra reacts the moment the warning appears, and shows you exactly what happened, step by step.
+              When a protocol gets into trouble, people rush for the exit. In live tests on testnets, Sentra moved funds within 1 to 2 seconds of the warning, and it shows you exactly what happened, step by step.
             </p>
             <p className="mt-4 flex max-w-md items-start gap-2.5 font-bold">
               <Clock size={18} aria-hidden className="mt-0.5 shrink-0 text-forest" />
@@ -91,8 +91,8 @@ export default function Home() {
             <ol className="mt-4 grid gap-4">
               {[
                 { tone: "working" as const, title: "Problem detected", body: "Harbor Lend paused withdrawals.", time: "14:02:07" },
-                { tone: "working" as const, title: "Protection triggered", body: "Your vault checked the request came from Sentra.", time: "14:02:15" },
-                { tone: "good" as const, title: "Funds moved", body: "900.00 tUSD is now in your safe balance.", time: "14:02:21" },
+                { tone: "working" as const, title: "Protection triggered", body: "Your vault checked the request came from Sentra.", time: "14:02:07" },
+                { tone: "good" as const, title: "Funds moved", body: "900.00 tUSD is now in your safe balance.", time: "14:02:09" },
               ].map((s) => (
                 <li key={s.title} className="grid grid-cols-[auto_1fr_auto] gap-3">
                   <span className="mt-0.5">
