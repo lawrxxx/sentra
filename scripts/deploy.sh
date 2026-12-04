@@ -31,7 +31,40 @@ create() { # rpc, contract, value, args...
   if [ $# -gt 0 ]; then extra+=(--constructor-args "$@"); fi
   forge create --broadcast --json --rpc-url "$rpc" --private-key "$PRIVATE_KEY" "$contract" "${extra[@]}"
 }
-field() { python3 -c "import json,sys; print(json.loads(sys.stdin.read())['$1'])"; }
+field() { # reads forge/cast --json output and prints one field, tolerating key-style changes between Foundry versions
+  python3 -c '
+import json, re, sys
+want = sys.argv[1]
+raw = sys.stdin.read()
+variants = {want, re.sub(r"(?<!^)(?=[A-Z])", "_", want).lower()}
+if want == "transactionHash": variants |= {"tx_hash", "txHash", "hash"}
+if want == "deployedTo": variants |= {"deployed_to", "contractAddress", "contract_address", "address"}
+def find(o):
+    if isinstance(o, dict):
+        for k in variants:
+            if k in o and isinstance(o[k], str): return o[k]
+        for v in o.values():
+            r = find(v)
+            if r: return r
+    if isinstance(o, list):
+        for v in o:
+            r = find(v)
+            if r: return r
+docs = []
+try: docs.append(json.loads(raw))
+except ValueError:
+    for line in raw.splitlines():
+        line = line.strip()
+        if line.startswith("{"):
+            try: docs.append(json.loads(line))
+            except ValueError: pass
+for d in reversed(docs):
+    r = find(d)
+    if r: print(r); sys.exit(0)
+sys.stderr.write("could not find %s in output:\n%s\n" % (want, raw[:2000]))
+sys.exit(1)
+' "$1"
+}
 send() { cast send --json --rpc-url "$1" --private-key "$PRIVATE_KEY" "${@:2}" | field transactionHash; }
 block_of() { cast receipt --rpc-url "$1" "$2" blockNumber; }
 
