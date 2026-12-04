@@ -81,6 +81,8 @@ with one matching rule each, a few seconds apart.
   "safe balance" is a second balance inside the same vault.
 - **The public "Try it" path is unexercised on testnet.** Signals raised by wallets without the guardian role, which
   have a 120-second cooldown, have not been sent on testnet. Every run above was raised by the guardian wallet.
-- **No separate callback record.** Reactive's `getCallbacks` lookup returned no entries for these transactions. The
-  Lasna and Base transactions are linked by the event id both of them record, and by the vault's sender checks.
+- **Callback record comes from Reactscan, not the system contract.** Reactscan's page for the Lasna transaction
+  lists the callback (Requested → Relayed → Sent → Included → Confirmed) with destination transaction
+  `0xc4a1…eb25` and origin transaction `0x4806…109d`. The system contract's `getCallbacks` lookup still returned no
+  entries. The two transactions also share the event id, and the vault checks the sender.
 - **Testnet only, not audited.** Protection can lower risk, but can't guarantee recovery.

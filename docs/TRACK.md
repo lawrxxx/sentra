@@ -74,7 +74,10 @@ Example: live run 1 of the "exploit reported" batch, event ID `0x63ff106a…ea93
 Detection and the callback request happen in the same Lasna transaction, so that hop is zero by construction.
 The reactive and vault transactions are linked by the event ID that both log. We also queried the system contract's
 documented `getCallbacks(txHash)` record. It returned an empty list for every run, even minutes later, so we don't
-rely on it.
+rely on it. Reactscan does show the link: its page for the website run's Lasna transaction
+([`0x1b927ec2…b6be`](https://lasna.reactscan.net/tx/0x1b927ec2edd2af4372dbdc2d5dd1aaf180f00c6eb335b9e4cc20f66a7d75b6be))
+lists the callback as confirmed, with Base destination transaction `0xc4a1dffb…eb25` and Unichain origin transaction
+`0x4806b661…109d`.
 
 ### Against a slower event-response system
 
