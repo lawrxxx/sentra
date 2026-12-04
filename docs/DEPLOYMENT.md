@@ -50,6 +50,16 @@ The script checks each RPC's chain id, then:
 
 It writes `deployments/testnet.json` (commit it) and `web/.env.deployment`.
 
+### Without a local setup: GitHub Actions
+
+1. In the repository, open Settings → Secrets and variables → Actions and add a secret named `PRIVATE_KEY`
+   (the throwaway deployer key, funded on all three networks).
+2. Open Actions → Deploy contracts → Run workflow.
+3. When it finishes, the run summary lists the `NEXT_PUBLIC_*` values for Vercel and the contents of
+   `deployments/testnet.json`; both files are also attached to the run as the `sentra-deployment` artifact.
+
+The workflow writes the key to `contracts/.env` only for the run and deletes it afterwards. It never prints it.
+
 Optionally verify sources:
 
 ```bash

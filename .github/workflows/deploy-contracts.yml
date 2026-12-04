@@ -1,0 +1,90 @@
+name: Deploy contracts
+
+# Run by hand from the Actions tab. Deploys Sentra to Unichain Sepolia, Reactive Lasna and Base Sepolia
+# using the PRIVATE_KEY repository secret (use a throwaway testnet-only wallet).
+on:
+  workflow_dispatch:
+    inputs:
+      monitor_funding:
+        description: lREACT sent to the monitor on Lasna
+        default: 2ether
+      vault_funding:
+        description: Base Sepolia ETH sent to the vault for callback fees
+        default: 0.02ether
+      public_demo_cooldown:
+        description: Seconds between public demo signals (0 turns public signals off)
+        default: "120"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-contracts
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Check secret
+        env:
+          PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
+        run: |
+          if [ -z "$PRIVATE_KEY" ]; then
+            echo "::error::Add a PRIVATE_KEY repository secret (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      - name: Write contracts/.env
+        env:
+          PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
+          MONITOR_FUNDING: ${{ inputs.monitor_funding }}
+          VAULT_FUNDING: ${{ inputs.vault_funding }}
+          PUBLIC_DEMO_COOLDOWN: ${{ inputs.public_demo_cooldown }}
+        run: |
+          umask 077
+          grep -vE '^(PRIVATE_KEY|MONITOR_FUNDING|VAULT_FUNDING|PUBLIC_DEMO_COOLDOWN)=' contracts/.env.example > contracts/.env
+          {
+            echo "PRIVATE_KEY=$PRIVATE_KEY"
+            echo "MONITOR_FUNDING=$MONITOR_FUNDING"
+            echo "VAULT_FUNDING=$VAULT_FUNDING"
+            echo "PUBLIC_DEMO_COOLDOWN=$PUBLIC_DEMO_COOLDOWN"
+          } >> contracts/.env
+
+      - name: Show deployer address
+        run: |
+          set -a; source contracts/.env; set +a
+          echo "Deployer: $(cast wallet address --private-key "$PRIVATE_KEY")"
+
+      - name: Deploy
+        run: ./scripts/deploy.sh
+
+      - name: Remove contracts/.env
+        if: always()
+        run: rm -f contracts/.env
+
+      - name: Summary
+        run: |
+          {
+            echo "## Paste these into Vercel (Settings > Environment Variables), then redeploy"
+            echo '```'
+            cat web/.env.deployment
+            echo '```'
+            echo "## deployments/testnet.json"
+            echo '```json'
+            cat deployments/testnet.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sentra-deployment
+          path: |
+            deployments/testnet.json
+            web/.env.deployment
