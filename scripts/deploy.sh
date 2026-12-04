@@ -135,6 +135,18 @@ NEXT_PUBLIC_TUSD_ADDRESS=$TUSD
 NEXT_PUBLIC_TETH_ADDRESS=$TETH
 ENV
 
+cat > "$ROOT/web/src/config/deployment.json" <<JSON
+{
+  "protocol": "$PROTOCOL",
+  "protocolDeployBlock": "$PROTOCOL_BLOCK",
+  "monitor": "$MONITOR",
+  "vault": "$VAULT",
+  "vaultDeployBlock": "$VAULT_BLOCK",
+  "tUSD": "$TUSD",
+  "tETH": "$TETH"
+}
+JSON
+
 echo
-echo "Deployed. Addresses written to deployments/testnet.json and web/.env.deployment"
+echo "Deployed. Addresses written to deployments/testnet.json, web/src/config/deployment.json and web/.env.deployment"
 cat "$ROOT/deployments/testnet.json"
