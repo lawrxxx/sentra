@@ -1,0 +1,384 @@
+{
+  "startedAt": "2026-12-04T12:10:53.473Z",
+  "finishedAt": "2026-12-04T12:14:17.054Z",
+  "config": {
+    "runs": 5,
+    "kind": 2,
+    "protocol": "harbor-lend",
+    "timeoutSeconds": 180,
+    "trace": null,
+    "rpc": {
+      "origin": "https://sepolia.unichain.org",
+      "reactive": "https://lasna-rpc.rnk.dev/",
+      "dest": "https://sepolia.base.org"
+    }
+  },
+  "contracts": {
+    "protocol": "0x288278947B20913BB14206553144D092A839D715",
+    "monitor": "0x0Dad8d02b0adE468b882793ab05DE7C5C07DafEc",
+    "vault": "0x5c1a3191Df47f1FE633ae2A53b6D0b63a54Bb4D9",
+    "token": "0x8d4E312Afe2c1dd059794478AF68F80eD5901b8D",
+    "proxy": "0x476F44b11F5C942c58f4c8E3d0300E5710743585",
+    "system": "0x8888888888888888888888888888888888888888"
+  },
+  "file": "deployments/latency/2026-12-04T12-10-53-473Z.json",
+  "summary": {
+    "attempted": 5,
+    "completed": 5,
+    "failed": 0,
+    "blockTimestampSeconds": {
+      "eventToDetection": {
+        "n": 5,
+        "min": -1,
+        "median": 0,
+        "max": 0,
+        "mean": -0.4
+      },
+      "callbackToVaultAction": {
+        "n": 5,
+        "min": 1,
+        "median": 2,
+        "max": 2,
+        "mean": 1.6
+      },
+      "total": {
+        "n": 5,
+        "min": 1,
+        "median": 1,
+        "max": 2,
+        "mean": 1.2
+      }
+    },
+    "observedByScriptMs": {
+      "vaultSeen": {
+        "n": 5,
+        "min": 3406,
+        "median": 3786,
+        "max": 6668,
+        "mean": 4332.6
+      }
+    }
+  },
+  "runs": [
+    {
+      "ok": true,
+      "stage": "dest",
+      "ruleId": "2",
+      "seen": {
+        "originReceipt": 1796386257609,
+        "reactive": 1796386259894,
+        "dest": 1796386260855
+      },
+      "tx": {
+        "origin": "0xd3a4deb4dc6b7752fe82fe1ebed5c6d14e7e25f2bac8447926728ea1093f985b",
+        "reactive": "0x2c01c2553fac26a84d18e54d6ebfec334bbc882345829f7de551898b133775fa",
+        "dest": "0xa575e64555457a5bbe24cb2f9889958ec29de25fbd493e512434ce1bd9ac62f2"
+      },
+      "block": {
+        "origin": 69533830,
+        "reactive": 9932320,
+        "dest": 67321955
+      },
+      "time": {
+        "origin": 1796386258,
+        "reactive": 1796386258,
+        "dest": 1796386259
+      },
+      "explorer": {
+        "origin": "https://sepolia.uniscan.xyz/tx/0xd3a4deb4dc6b7752fe82fe1ebed5c6d14e7e25f2bac8447926728ea1093f985b",
+        "reactive": "https://lasna.reactscan.net/tx/0x2c01c2553fac26a84d18e54d6ebfec334bbc882345829f7de551898b133775fa",
+        "dest": "https://sepolia.basescan.org/tx/0xa575e64555457a5bbe24cb2f9889958ec29de25fbd493e512434ce1bd9ac62f2"
+      },
+      "signal": {
+        "protocolId": "0xb68747a6e5d4aacdda9e242745a5a6e0e3b12f9ce4cc50795f47163876f0a0d5",
+        "kind": 2,
+        "kindName": "exploit reported",
+        "sequence": "1",
+        "note": "Sentra latency run 1"
+      },
+      "eventId": "0x63ff106a7617a0b4a376e173637f1321abf434f6185b81e33c6a1999645cea93",
+      "matchedRules": 1,
+      "callbackRequests": 1,
+      "reactiveGasUsed": 215261,
+      "reactiveFrom": "0x038e06667e42782e571eab20432b9237f9bd6b82",
+      "callbackRequestLogs": 1,
+      "execution": {
+        "status": "completed",
+        "reason": 0,
+        "amount": "1000000000",
+        "onChainLatency": 1
+      },
+      "destGasUsed": 330951,
+      "destTo": "0x476f44b11f5c942c58f4c8e3d0300e5710743585",
+      "destFrom": "0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0",
+      "latency": {
+        "eventToDetection": 0,
+        "detectionToCallbackRequest": 0,
+        "callbackToVaultAction": 1,
+        "total": 1
+      },
+      "observed": {
+        "sentAt": "2026-12-04T12:10:57.069Z",
+        "originConfirmedMs": 540,
+        "reactiveSeenMs": 2825,
+        "vaultSeenMs": 3786
+      }
+    },
+    {
+      "ok": true,
+      "stage": "dest",
+      "ruleId": "2",
+      "seen": {
+        "originReceipt": 1796386298453,
+        "reactive": 1796386300303,
+        "dest": 1796386301246
+      },
+      "tx": {
+        "origin": "0x37c6a79e2557b232c8e11cc71a145ce3524b5096e9cf6e28353044e5f2b1007b",
+        "reactive": "0xf9b094aa7a6c4aff0bd1ee0fd6a9d7d2b54ba5fe3a5e95faebd99285c75fbf5c",
+        "dest": "0x8a6fc0870b5b20e4c3f541813a9ea183d6ec86d2eaea574be2f8484645db94f5"
+      },
+      "block": {
+        "origin": 69533871,
+        "reactive": 9932357,
+        "dest": 67322158
+      },
+      "time": {
+        "origin": 1796386299,
+        "reactive": 1796386298,
+        "dest": 1796386300
+      },
+      "explorer": {
+        "origin": "https://sepolia.uniscan.xyz/tx/0x37c6a79e2557b232c8e11cc71a145ce3524b5096e9cf6e28353044e5f2b1007b",
+        "reactive": "https://lasna.reactscan.net/tx/0xf9b094aa7a6c4aff0bd1ee0fd6a9d7d2b54ba5fe3a5e95faebd99285c75fbf5c",
+        "dest": "https://sepolia.basescan.org/tx/0x8a6fc0870b5b20e4c3f541813a9ea183d6ec86d2eaea574be2f8484645db94f5"
+      },
+      "signal": {
+        "protocolId": "0xb68747a6e5d4aacdda9e242745a5a6e0e3b12f9ce4cc50795f47163876f0a0d5",
+        "kind": 2,
+        "kindName": "exploit reported",
+        "sequence": "2",
+        "note": "Sentra latency run 2"
+      },
+      "eventId": "0x1dbdfd97b9b20b0a3c124285f4a3c2e253b5e8c7feda226fba93a12b2bf60664",
+      "matchedRules": 1,
+      "callbackRequests": 1,
+      "reactiveGasUsed": 198137,
+      "reactiveFrom": "0x038e06667e42782e571eab20432b9237f9bd6b82",
+      "callbackRequestLogs": 1,
+      "execution": {
+        "status": "completed",
+        "reason": 0,
+        "amount": "1000000000",
+        "onChainLatency": 1
+      },
+      "destGasUsed": 296751,
+      "destTo": "0x476f44b11f5c942c58f4c8e3d0300e5710743585",
+      "destFrom": "0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0",
+      "latency": {
+        "eventToDetection": -1,
+        "detectionToCallbackRequest": 0,
+        "callbackToVaultAction": 2,
+        "total": 1
+      },
+      "observed": {
+        "sentAt": "2026-12-04T12:11:37.840Z",
+        "originConfirmedMs": 613,
+        "reactiveSeenMs": 2463,
+        "vaultSeenMs": 3406
+      }
+    },
+    {
+      "ok": true,
+      "stage": "dest",
+      "ruleId": "2",
+      "seen": {
+        "originReceipt": 1796386338528,
+        "reactive": 1796386340453,
+        "dest": 1796386341507
+      },
+      "tx": {
+        "origin": "0xf58768c0a11b43ddf036f6adea02d9d0615d13d8e8c58375cd877adcd2bd797f",
+        "reactive": "0x68fbaad117530a0d8651f2527bb8fdf2043cfa2a6111f9846ee8ce88559e333d",
+        "dest": "0x0393495f121bf155f2a27815bfa46ebc0723d0c058f00429447792cf52375cf7"
+      },
+      "block": {
+        "origin": 69533911,
+        "reactive": 9932393,
+        "dest": 67322358
+      },
+      "time": {
+        "origin": 1796386339,
+        "reactive": 1796386338,
+        "dest": 1796386340
+      },
+      "explorer": {
+        "origin": "https://sepolia.uniscan.xyz/tx/0xf58768c0a11b43ddf036f6adea02d9d0615d13d8e8c58375cd877adcd2bd797f",
+        "reactive": "https://lasna.reactscan.net/tx/0x68fbaad117530a0d8651f2527bb8fdf2043cfa2a6111f9846ee8ce88559e333d",
+        "dest": "https://sepolia.basescan.org/tx/0x0393495f121bf155f2a27815bfa46ebc0723d0c058f00429447792cf52375cf7"
+      },
+      "signal": {
+        "protocolId": "0xb68747a6e5d4aacdda9e242745a5a6e0e3b12f9ce4cc50795f47163876f0a0d5",
+        "kind": 2,
+        "kindName": "exploit reported",
+        "sequence": "3",
+        "note": "Sentra latency run 3"
+      },
+      "eventId": "0x7ed03304df443c60aec0cd8a8d0ab16f5a36f727cba5b0409ff61828a52fa602",
+      "matchedRules": 1,
+      "callbackRequests": 1,
+      "reactiveGasUsed": 198149,
+      "reactiveFrom": "0x038e06667e42782e571eab20432b9237f9bd6b82",
+      "callbackRequestLogs": 1,
+      "execution": {
+        "status": "completed",
+        "reason": 0,
+        "amount": "1000000000",
+        "onChainLatency": 1
+      },
+      "destGasUsed": 296751,
+      "destTo": "0x476f44b11f5c942c58f4c8e3d0300e5710743585",
+      "destFrom": "0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0",
+      "latency": {
+        "eventToDetection": -1,
+        "detectionToCallbackRequest": 0,
+        "callbackToVaultAction": 2,
+        "total": 1
+      },
+      "observed": {
+        "sentAt": "2026-12-04T12:12:17.849Z",
+        "originConfirmedMs": 679,
+        "reactiveSeenMs": 2604,
+        "vaultSeenMs": 3658
+      }
+    },
+    {
+      "ok": true,
+      "stage": "dest",
+      "ruleId": "2",
+      "seen": {
+        "originReceipt": 1796386383167,
+        "reactive": 1796386384082,
+        "dest": 1796386385152
+      },
+      "tx": {
+        "origin": "0x93b00ea100a56978e8778174ada7dbeb2d5c5c6179a5e4c0baf60ae15122b9d2",
+        "reactive": "0xa78524affd8fcd117eef7a1c9f96031676660a2992f87e9d4d98bff84bf34d7e",
+        "dest": "0xda26ff1c8c48f6f25c47a8b10f86797742c8a5f5c19d6c2a79f85612a7d7b418"
+      },
+      "block": {
+        "origin": 69533952,
+        "reactive": 9932431,
+        "dest": 67322565
+      },
+      "time": {
+        "origin": 1796386380,
+        "reactive": 1796386380,
+        "dest": 1796386381
+      },
+      "explorer": {
+        "origin": "https://sepolia.uniscan.xyz/tx/0x93b00ea100a56978e8778174ada7dbeb2d5c5c6179a5e4c0baf60ae15122b9d2",
+        "reactive": "https://lasna.reactscan.net/tx/0xa78524affd8fcd117eef7a1c9f96031676660a2992f87e9d4d98bff84bf34d7e",
+        "dest": "https://sepolia.basescan.org/tx/0xda26ff1c8c48f6f25c47a8b10f86797742c8a5f5c19d6c2a79f85612a7d7b418"
+      },
+      "signal": {
+        "protocolId": "0xb68747a6e5d4aacdda9e242745a5a6e0e3b12f9ce4cc50795f47163876f0a0d5",
+        "kind": 2,
+        "kindName": "exploit reported",
+        "sequence": "4",
+        "note": "Sentra latency run 4"
+      },
+      "eventId": "0xe4d4979aac59da41149651d0ba2ecddb0b164a541b5baf1a69657302cec835f5",
+      "matchedRules": 1,
+      "callbackRequests": 1,
+      "reactiveGasUsed": 198137,
+      "reactiveFrom": "0x038e06667e42782e571eab20432b9237f9bd6b82",
+      "callbackRequestLogs": 1,
+      "execution": {
+        "status": "completed",
+        "reason": 0,
+        "amount": "1000000000",
+        "onChainLatency": 1
+      },
+      "destGasUsed": 296751,
+      "destTo": "0x476f44b11f5c942c58f4c8e3d0300e5710743585",
+      "destFrom": "0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0",
+      "latency": {
+        "eventToDetection": 0,
+        "detectionToCallbackRequest": 0,
+        "callbackToVaultAction": 1,
+        "total": 1
+      },
+      "observed": {
+        "sentAt": "2026-12-04T12:12:58.484Z",
+        "originConfirmedMs": 4683,
+        "reactiveSeenMs": 5598,
+        "vaultSeenMs": 6668
+      }
+    },
+    {
+      "ok": true,
+      "stage": "dest",
+      "ruleId": "2",
+      "seen": {
+        "originReceipt": 1796386422751,
+        "reactive": 1796386425085,
+        "dest": 1796386426056
+      },
+      "tx": {
+        "origin": "0x4bbb83fd7c55bab30551b73d5b733f5428e60ae4b127a0ef204ee642ee452fb7",
+        "reactive": "0xa99acc8686050d0c97997819f5e59e760b8d8a5debc2fb99583a9333e1753cd2",
+        "dest": "0x434a0af7f3e9a13246014487e1a2b62a6a30fa8a4a56b328447cd3da8c2896e4"
+      },
+      "block": {
+        "origin": 69533995,
+        "reactive": 9932471,
+        "dest": 67322781
+      },
+      "time": {
+        "origin": 1796386423,
+        "reactive": 1796386423,
+        "dest": 1796386425
+      },
+      "explorer": {
+        "origin": "https://sepolia.uniscan.xyz/tx/0x4bbb83fd7c55bab30551b73d5b733f5428e60ae4b127a0ef204ee642ee452fb7",
+        "reactive": "https://lasna.reactscan.net/tx/0xa99acc8686050d0c97997819f5e59e760b8d8a5debc2fb99583a9333e1753cd2",
+        "dest": "https://sepolia.basescan.org/tx/0x434a0af7f3e9a13246014487e1a2b62a6a30fa8a4a56b328447cd3da8c2896e4"
+      },
+      "signal": {
+        "protocolId": "0xb68747a6e5d4aacdda9e242745a5a6e0e3b12f9ce4cc50795f47163876f0a0d5",
+        "kind": 2,
+        "kindName": "exploit reported",
+        "sequence": "5",
+        "note": "Sentra latency run 5"
+      },
+      "eventId": "0x507b8c4b05cb63febe1d73e133dc2e2d17adbf2ca4b08141bed49a1a141782f1",
+      "matchedRules": 1,
+      "callbackRequests": 1,
+      "reactiveGasUsed": 198161,
+      "reactiveFrom": "0x038e06667e42782e571eab20432b9237f9bd6b82",
+      "callbackRequestLogs": 1,
+      "execution": {
+        "status": "completed",
+        "reason": 0,
+        "amount": "1000000000",
+        "onChainLatency": 2
+      },
+      "destGasUsed": 296751,
+      "destTo": "0x476f44b11f5c942c58f4c8e3d0300e5710743585",
+      "destFrom": "0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0",
+      "latency": {
+        "eventToDetection": 0,
+        "detectionToCallbackRequest": 0,
+        "callbackToVaultAction": 2,
+        "total": 2
+      },
+      "observed": {
+        "sentAt": "2026-12-04T12:13:41.911Z",
+        "originConfirmedMs": 840,
+        "reactiveSeenMs": 3174,
+        "vaultSeenMs": 4145
+      }
+    }
+  ]
+}
