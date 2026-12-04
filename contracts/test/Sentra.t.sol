@@ -267,8 +267,10 @@ contract SentraTest is Test {
         monitor.react(r);
         uint256 ownGas = g - gasleft();
         emit log_named_uint("react() own gas, 64 rules / 8 callback requests", ownGas);
-        // Live Lasna measurements put a callback request well under 50k; 8 of them plus this must fit.
-        assertLt(ownGas + 8 * 50_000, 900_000, "react() must fit the 900k reactive gas cap");
+        // Measured on Lasna (docs/EVIDENCE.md): a 1-rule signal reaction used 198,137 gas and a rule-tracking
+        // reaction 164,566, against 124,824 and 100,279 of own work here. That puts the fixed cost of a reactive
+        // transaction at ~64k and one callback request at ~9k. Allow 3x on both.
+        assertLt(ownGas + 3 * 64_000 + 8 * 3 * 9_000, 900_000, "react() must fit the 900k reactive gas cap");
         vm.clearMockedCalls();
         vm.revertToState(snap);
 

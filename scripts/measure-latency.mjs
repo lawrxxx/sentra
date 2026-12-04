@@ -321,7 +321,7 @@ async function trace({ originHash, ruleId, sentAt }) {
     const cbs = await until(async () => {
       const list = await pc.reactive.readContract({ address: A.system, abi: systemAbi, functionName: "getCallbacks", args: [BigInt(rec.tx.reactive)] });
       return list.length ? list : undefined;
-    }, now() + 30_000, 1000);
+    }, now() + 10_000, 1000);
     if (cbs) rec.systemCallbackRecords = cbs.map((c) => ({ index: Number(c.index), chainId: Number(c.chainId), destTx: toHex(c.txHash, { size: 32 }), err: c.err }));
   }
   if (rec.systemCallbackRecords?.length && rec.tx.dest) {
@@ -412,7 +412,8 @@ function markdown(report) {
     `| **Total: origin event → funds in safe balance** | **${fmt(s.blockTimestampSeconds.total)}** |`,
     "",
     "Block timestamps have one-second resolution, Base Sepolia produces a block every 2 s and the three chains keep their own clocks, so",
-    "each hop is accurate to roughly ±1–2 s and a hop can read as 0. The vault also records its own on-chain latency",
+    "each hop is accurate to roughly ±1–2 s and a hop can read as 0, or even −1 when Lasna's clock is slightly behind Unichain's.",
+    "The vault also records its own on-chain latency",
     "(`Execution.latency` = Base block time − origin timestamp), shown per run below.",
     "",
     s.observedByScriptMs.vaultSeen
@@ -441,7 +442,12 @@ function markdown(report) {
       ].join(" | ").trim(),
     ),
     "",
-    "Full hashes, blocks, timestamps and the system contract's own callback records are in",
+    "Every vault transaction was sent by the Reactive signer to the official callback proxy, which called the vault; the",
+    "vault accepted it only because the proxy was the caller and the injected sender was Sentra's monitor. The reactive",
+    "and vault transactions are linked by the event ID they both log. The system contract's `getCallbacks(txHash)` record",
+    "is also queried; it is listed in the JSON when Lasna returns one.",
+    "",
+    "Full hashes, blocks, timestamps, gas and senders are in",
     `\`${report.file}\`.`,
     "",
     "## Every recorded measurement",
