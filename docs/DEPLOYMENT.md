@@ -61,12 +61,16 @@ It writes `deployments/testnet.json` (commit it) and `web/.env.deployment`.
 
 The workflow writes the key to `contracts/.env` only for the run and deletes it afterwards. It never prints it.
 
-Optionally verify sources:
+Optionally verify sources. Blockscout needs no API key (the live contracts were verified this way):
 
 ```bash
 cd contracts
-forge verify-contract --verifier sourcify --chain-id 5318007 $MONITOR src/SentraMonitor.sol:SentraMonitor
-forge verify-contract --chain-id 84532 $VAULT src/SentraVault.sol:SentraVault --etherscan-api-key $BASESCAN_KEY
+forge verify-contract $VAULT src/SentraVault.sol:SentraVault --chain-id 84532 \
+  --verifier blockscout --verifier-url https://base-sepolia.blockscout.com/api/ --guess-constructor-args
+forge verify-contract $PROTOCOL src/MockRiskProtocol.sol:MockRiskProtocol --chain-id 1301 \
+  --verifier blockscout --verifier-url https://unichain-sepolia.blockscout.com/api/
+forge verify-contract $MONITOR src/SentraMonitor.sol:SentraMonitor --chain-id 5318007 \
+  --verifier sourcify --verifier-url https://sourcify.rnk.dev/
 ```
 
 ## 3. Deploy the web app to Vercel

@@ -163,6 +163,8 @@ copy the printed env into Vercel (root directory `web`), and verify the flow end
 - The vault transaction list is read from event logs, scanned from the vault's deploy block in 50,000-block windows
   and then only for new blocks on each refresh. Rule and incident history read contract state. A very long history
   would use a log-friendly RPC provider or a static indexer output, not a database.
+- Contract sources are verified on Blockscout for Base Sepolia and Unichain Sepolia (partial match: the
+  metadata hash differs). `SentraMonitor` on Lasna is not yet verified.
 - The monitor tracks at most 64 armed rules per protocol (enforced in both contracts).
 - On testnet, "main" and "safe" are two balances inside the vault: the protective action proves the trigger path and
   its timing, but no funds sit in an external protocol. Production would need a per-protocol adapter that withdraws

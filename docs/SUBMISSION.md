@@ -20,6 +20,10 @@ callback really came from Sentra and moves the funds. No server or bot sits in t
 All five were deployed by `0xC7a99fC36944771C479B31755DB9496b865F1Fe6`. Each deployment receipt succeeded and created
 exactly this address, and code is live at each one.
 
+Source code: `SentraVault`, both `SentraTestToken` deployments and `MockRiskProtocol` are verified on Blockscout
+(partial match, solc 0.8.30, optimizer 200 runs, via-IR, Cancun), so the explorer links below show readable source.
+`SentraMonitor` is not verified yet.
+
 | Contract | Role | Network (chain id) | Address | Deployment tx |
 | --- | --- | --- | --- | --- |
 | MockRiskProtocol | Origin: emits `RiskSignal` | Unichain Sepolia (1301) | [`0x288278947B20913BB14206553144D092A839D715`](https://unichain-sepolia.blockscout.com/address/0x288278947B20913BB14206553144D092A839D715) | [`0x856dabfa…6141`](https://unichain-sepolia.blockscout.com/tx/0x856dabfa1b33a68d23275fbb702107aef0b7c471c232b72c24c9fcf4367a6141) |
@@ -69,9 +73,10 @@ with one matching rule each, a few seconds apart.
 
 ## Limitations
 
-- **Contracts are not verified on the explorers.** The deployed code matches a fresh build of the current source,
-  excluding constructor values and the metadata hash. But Blockscout reports all four Sentra contracts on Base and
-  Unichain as unverified, and the monitor's status on Reactscan was not confirmed.
+- **The monitor's source is not verified on Reactscan.** The four Base Sepolia and Unichain Sepolia contracts are
+  verified on Blockscout as partial matches: the compiled code matches, the embedded metadata hash does not (the
+  deployment build's metadata differs from today's build). `SentraMonitor` on Lasna is not yet verified, because its
+  verifier could not be reached from the environment used for this audit.
 - **The origin protocol is a mock.** `MockRiskProtocol` stands in for a real protocol's emergency events, and
   "safe balance" is a second balance inside the same vault.
 - **The public "Try it" path is unexercised on testnet.** Signals raised by wallets without the guardian role, which
