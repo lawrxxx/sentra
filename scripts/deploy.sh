@@ -24,12 +24,22 @@ done
 
 forge build
 
+# Public RPCs sit behind load balancers whose nodes can lag, so a freshly fetched nonce may be stale.
+# Track each chain's nonce locally instead: read it once, then count up.
+NONCE_DIR="$(mktemp -d)"; trap 'rm -rf "$NONCE_DIR"' EXIT
+DEPLOYER="$(cast wallet address --private-key "$PRIVATE_KEY")"
+next_nonce() { # rpc -> next nonce for the deployer on that chain
+  local f="$NONCE_DIR/$(printf '%s' "$1" | cksum | cut -d' ' -f1)" n
+  if [ -f "$f" ]; then n="$(cat "$f")"; else n="$(cast nonce --block pending --rpc-url "$1" "$DEPLOYER")"; fi
+  echo $((n + 1)) > "$f"; echo "$n"
+}
+
 create() { # rpc, contract, value, args...
   local rpc="$1" contract="$2" value="$3"; shift 3
   local extra=()
   [ "$value" != "0" ] && extra+=(--value "$value")
   if [ $# -gt 0 ]; then extra+=(--constructor-args "$@"); fi
-  forge create --broadcast --json --rpc-url "$rpc" --private-key "$PRIVATE_KEY" "$contract" "${extra[@]}"
+  forge create --broadcast --json --rpc-url "$rpc" --private-key "$PRIVATE_KEY" --nonce "$(next_nonce "$rpc")" "$contract" "${extra[@]}"
 }
 field() { # reads forge/cast --json output and prints one field, tolerating key-style changes between Foundry versions
   python3 -c '
@@ -65,8 +75,15 @@ sys.stderr.write("could not find %s in output:\n%s\n" % (want, raw[:2000]))
 sys.exit(1)
 ' "$1"
 }
-send() { cast send --json --rpc-url "$1" --private-key "$PRIVATE_KEY" "${@:2}" | field transactionHash; }
-block_of() { cast receipt --rpc-url "$1" "$2" blockNumber; }
+send() { cast send --json --rpc-url "$1" --private-key "$PRIVATE_KEY" --nonce "$(next_nonce "$1")" "${@:2}" | field transactionHash; }
+block_of() { # retries because a lagging RPC node may not have the receipt yet
+  local i
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    cast receipt --rpc-url "$1" "$2" blockNumber 2>/dev/null && return 0
+    sleep 3
+  done
+  echo "receipt for $2 not found" >&2; return 1
+}
 
 echo "1/4 Unichain Sepolia: MockRiskProtocol"
 out="$(create "$UNICHAIN_SEPOLIA_RPC" src/MockRiskProtocol.sol:MockRiskProtocol 0)"
