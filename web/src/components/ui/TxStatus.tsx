@@ -33,7 +33,7 @@ export function TxStatus({
     <div
       role="status"
       aria-live="polite"
-      className={`mt-4 flex items-start gap-3 rounded-sm px-3.5 py-3 text-s ${phase === "success" ? "bg-leaf" : phase === "error" ? "bg-blush" : "bg-sand"}`}
+      className={`mt-4 flex items-start gap-3 rounded-sm px-3.5 py-3 text-s ${phase === "success" ? "bg-limewash" : phase === "error" ? "bg-coralwash" : "bg-slate"}`}
     >
       <span className="mt-px">
         <StatusIcon tone={tone} />
@@ -43,7 +43,7 @@ export function TxStatus({
           {phase === "error" ? error : phase === "success" ? (successText ?? text.success) : text[phase]}
         </p>
         {hash && (
-          <a href={txUrl(chainId, hash)} target="_blank" rel="noreferrer" className="mt-0.5 inline-flex items-center gap-1 text-muted hover:text-ink">
+          <a href={txUrl(chainId, hash)} target="_blank" rel="noreferrer" className="mt-0.5 inline-flex items-center gap-1 text-muted hover:text-fg">
             View on {networks[chainId].explorerName} <ArrowUpRight size={14} aria-hidden />
           </a>
         )}

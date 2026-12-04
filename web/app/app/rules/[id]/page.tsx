@@ -111,12 +111,12 @@ function RuleDetail() {
         <RuleStatusLabel rule={r} withExplanation />
       </PageHeader>
       {!mine && (
-        <p className="mb-6 rounded-sm bg-sand px-4 py-3 text-s font-bold">This protection belongs to another wallet, so you can look but not change it.</p>
+        <p className="mb-6 rounded-sm bg-slate px-4 py-3 text-s font-bold">This protection belongs to another wallet, so you can look but not change it.</p>
       )}
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(19rem,4fr)] lg:items-start">
         <div className="grid content-start gap-10">
-          <section aria-label="This protection" className="rounded-md bg-card px-4 py-5 sm:px-6">
+          <section aria-label="This protection" className="rounded-md bg-navy px-4 py-5 sm:px-6">
             <ProtectionFlow layout="grid" parts={ruleParts(r, protocols.data)} muted={!on} />
             <dl className="mt-6 grid gap-x-8 gap-y-4 px-1 sm:grid-cols-2">
               <Figure label="Limit" value={r.maxAmount > 0n ? `Up to ${amount(r.maxAmount)} at once` : "No limit"} />
@@ -150,12 +150,12 @@ function RuleDetail() {
 
         <div className="grid content-start gap-4 lg:sticky lg:top-10">
           {on && bal && token && (
-            <section aria-label="Covered right now" className="rounded-md bg-leaf px-5 py-5 sm:px-6">
+            <section aria-label="Covered right now" className="rounded-md bg-limewash px-5 py-5 sm:px-6">
               <p className="eyebrow">If it happened now</p>
               <p className="display tabular mt-1 text-l">{amount(r.protectedAmount)}</p>
               <p className="mt-1 text-s">would move to {destinationPhrase(r)}.</p>
               <p className="mt-4 text-s text-muted">
-                From your main balance of <strong className="tabular text-ink">{amount(bal.active)}</strong>.
+                From your main balance of <strong className="tabular text-fg">{amount(bal.active)}</strong>.
               </p>
               <p className="mt-3">
                 <TextLink href="/app/vault">Manage money</TextLink>
@@ -197,7 +197,7 @@ function ManageRule({ rule, ended }: { rule: Rule; ended: boolean }) {
 
   return (
     <>
-      <section aria-labelledby="change" className="rounded-md bg-card px-5 py-5 sm:px-6">
+      <section aria-labelledby="change" className="rounded-md bg-navy px-5 py-5 sm:px-6">
         <h2 id="change" className="display text-l">
           Change settings
         </h2>
@@ -275,7 +275,7 @@ function ManageRule({ rule, ended }: { rule: Rule; ended: boolean }) {
               Turn off protection
             </Button>
           ) : (
-            <div className="rounded-sm bg-blush px-4 py-4">
+            <div className="rounded-sm bg-coralwash px-4 py-4">
               <p className="font-bold">Turn this protection off?</p>
               <p className="mt-1 text-s">To protect this money again later, you&apos;ll set up a new one.</p>
               <div className="mt-3 flex flex-wrap gap-2">

@@ -29,12 +29,12 @@ export default function Security() {
         </PageIntro>
 
         <section className="mx-auto grid max-w-6xl gap-1.5 px-5 pb-6 md:grid-cols-2 md:px-8">
-          <div className="rounded-md bg-leaf px-5 py-6 sm:px-7">
+          <div className="rounded-md bg-limewash px-5 py-6 sm:px-7">
             <h2 className="display text-l">What Sentra can do</h2>
             <ul className="mt-4 grid gap-3">
               {can.map((t) => (
                 <li key={t} className="grid grid-cols-[1.25rem_1fr] gap-3">
-                  <span aria-hidden className="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-forest text-card">
+                  <span aria-hidden className="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-lime text-night">
                     <Check size={12} strokeWidth={3} />
                   </span>
                   {t}
@@ -42,12 +42,12 @@ export default function Security() {
               ))}
             </ul>
           </div>
-          <div className="rounded-md bg-card px-5 py-6 sm:px-7">
+          <div className="rounded-md bg-navy px-5 py-6 sm:px-7">
             <h2 className="display text-l">What Sentra can&apos;t do</h2>
             <ul className="mt-4 grid gap-3">
               {cannot.map((t) => (
                 <li key={t} className="grid grid-cols-[1.25rem_1fr] gap-3">
-                  <span aria-hidden className="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-sand">
+                  <span aria-hidden className="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-slate">
                     <X size={12} strokeWidth={3} />
                   </span>
                   {t}

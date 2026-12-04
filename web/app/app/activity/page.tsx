@@ -30,14 +30,14 @@ function Legend() {
     { icon: ArrowUpRight, title: "Withdrawal completed", body: "Every time you add, move or take out money." },
   ];
   return (
-    <section aria-labelledby="legend" className="rounded-md bg-card px-5 py-6 sm:px-6">
+    <section aria-labelledby="legend" className="rounded-md bg-navy px-5 py-6 sm:px-6">
       <h2 id="legend" className="display text-l">
         What you&apos;ll see here
       </h2>
       <ul className="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
         {kinds.map(({ icon: Icon, title, body }) => (
           <li key={title} className="grid grid-cols-[2rem_1fr] gap-3">
-            <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full bg-sand">
+            <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full bg-slate">
               <Icon size={15} />
             </span>
             <span>
@@ -114,10 +114,10 @@ function Feed() {
       </div>
       </div>
       <aside className="hidden lg:block">
-        <div className="sticky top-10 rounded-md bg-card px-5 py-5">
+        <div className="sticky top-10 rounded-md bg-navy px-5 py-5">
           <p className="font-bold">Reading this page</p>
           <ul className="mt-3 grid gap-2.5">
-            <li><StatusText tone="good">Done</StatusText><span className="block text-s text-muted">Finished and recorded on the network.</span></li>
+            <li><StatusText tone="done">Done</StatusText><span className="block text-s text-muted">Finished and recorded on the network.</span></li>
             <li><StatusText tone="working">In progress</StatusText><span className="block text-s text-muted">Sentra is still working on it. Your money hasn&apos;t moved yet.</span></li>
             <li><StatusText tone="attention">Needs you</StatusText><span className="block text-s text-muted">Something didn&apos;t go to plan. Open it to see what you can do.</span></li>
           </ul>

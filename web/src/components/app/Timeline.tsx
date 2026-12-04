@@ -16,7 +16,7 @@ import Link from "next/link";
 import type { Address } from "viem";
 import { NEEDS_ATTENTION, STAGE_COPY, stageExplanation } from "@/components/app/IncidentStage";
 import { protocolName } from "@/components/app/RuleSummary";
-import type { Tone } from "@/components/ui/Status";
+import { TONE_FILL, type Tone } from "@/components/ui/Status";
 import { vaultChain } from "@/config/chains";
 import { tokenByAddress } from "@/config/contracts";
 import { useVaultHistory, type VaultTx } from "@/hooks/useHistory";
@@ -171,12 +171,6 @@ export function useTimeline(account?: Address) {
   };
 }
 
-const toneColours: Record<Tone, string> = {
-  good: "bg-forest text-card",
-  working: "bg-ink text-card",
-  attention: "bg-clay text-card",
-  quiet: "bg-sand text-ink",
-};
 
 export function Timeline({ entries, grouped = true }: { entries: TimelineEntry[]; grouped?: boolean }) {
   const days: [string, TimelineEntry[]][] = [];
@@ -207,16 +201,16 @@ function TimelineItem({ entry: e, last }: { entry: TimelineEntry; last: boolean 
   const inner = (
     <>
       <span className="relative flex justify-center">
-        <span aria-hidden className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full ${toneColours[e.tone]}`}>
+        <span aria-hidden className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full ${TONE_FILL[e.tone]}`}>
           <Icon size={15} strokeWidth={2.25} />
         </span>
-        {!last && <span aria-hidden className="absolute bottom-[-0.5rem] top-8 w-px bg-sand" />}
+        {!last && <span aria-hidden className="absolute bottom-[-0.5rem] top-8 w-0.5 rounded-full bg-slate" />}
       </span>
       <span className="min-w-0 pb-5">
         <span className="flex items-baseline justify-between gap-3">
-          <span className={`font-bold ${e.tone === "attention" ? "text-clay" : ""}`}>{e.title}</span>
+          <span className={`font-bold ${e.tone === "attention" ? "text-coral" : e.tone === "triggered" ? "text-amber" : ""}`}>{e.title}</span>
           {e.amount ? (
-            <span className={`tabular shrink-0 font-bold ${e.category === "protection" ? "text-forest" : ""}`}>{e.amount}</span>
+            <span className={`tabular shrink-0 font-bold ${e.category === "protection" ? "text-green" : ""}`}>{e.amount}</span>
           ) : (
             <span className="shrink-0 text-s text-muted">{formatTime(e.at)}</span>
           )}
@@ -226,7 +220,7 @@ function TimelineItem({ entry: e, last }: { entry: TimelineEntry; last: boolean 
           <span className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-s" aria-label="Progress">
             {e.progress.map((p) => (
               <span key={p.label} className={`inline-flex items-center gap-1.5 ${p.done ? "font-bold" : "text-muted"}`}>
-                <span aria-hidden className={`block h-2 w-2 rounded-full ${p.done ? "bg-forest" : "bg-sand"}`} />
+                <span aria-hidden className={`block h-2 w-2 rounded-full ${p.done ? "bg-green" : "bg-slate"}`} />
                 {p.label}
                 <span className="sr-only">{p.done ? "(done)" : "(not yet)"}</span>
               </span>
@@ -246,7 +240,7 @@ function TimelineItem({ entry: e, last }: { entry: TimelineEntry; last: boolean 
   return (
     <li>
       {e.href ? (
-        <Link href={e.href} className={`${row} -mx-2 px-2 pt-2 no-underline hover:bg-card`}>
+        <Link href={e.href} className={`${row} -mx-2 px-2 pt-2 no-underline hover:bg-navy`}>
           {inner}
         </Link>
       ) : (

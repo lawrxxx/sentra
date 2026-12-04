@@ -1,55 +1,69 @@
-import { Check, Lock } from "lucide-react";
+import { ArrowDown, Eye, Lock, Siren } from "lucide-react";
+import type { ReactNode } from "react";
 import { StatusText } from "@/components/ui/Status";
 
 /**
- * A still picture of Sentra's real home screen, drawn with the app's own pieces and example
- * numbers. It's always labelled as an example.
+ * The hero picture: one protection, drawn with the app's own pieces and example numbers. Money at
+ * the top, the warning Sentra watches for in the middle, the safe destination at the bottom, joined
+ * by a lime route. Always labelled as an example.
  */
 export function ProductPreview() {
   return (
-    <figure className="relative pb-16 sm:pb-12">
-      <figcaption className="sr-only">An example of the Sentra home screen</figcaption>
-      <div className="rounded-md bg-card p-5 pb-14 sm:p-7 sm:pb-16">
-        <p className="flex justify-between gap-3 text-s text-muted">
-          <span>Money in Sentra</span>
-          <span>Example with test tokens</span>
-        </p>
-        <p className="display tabular mt-1 text-xl">
-          1,250.00 <span className="text-l text-muted">tUSD</span>
-        </p>
-        <div aria-hidden className="mt-5 flex h-2.5 gap-1">
-          <span className="block h-full w-[72%] rounded-full bg-forest" />
-          <span className="block h-full flex-1 rounded-full bg-leaf" />
+    <figure className="relative">
+      <figcaption className="sr-only">An example of one Sentra protection, with test tokens</figcaption>
+      {/* The brand's guard shape, large and quiet behind the panel. */}
+      <svg aria-hidden viewBox="0 0 28 28" className="absolute -right-10 -top-12 hidden h-[30rem] w-[30rem] opacity-60 lg:block">
+        <path d="M8.5 8v6.5a5.5 5.5 0 0 0 11 0V8" fill="none" strokeWidth="2.2" strokeLinecap="round" className="stroke-slate" />
+      </svg>
+
+      <div className="relative rounded-md bg-navy p-5 shadow-lift sm:p-7">
+        <div className="flex items-center justify-between gap-3">
+          <p className="font-bold">Your protection</p>
+          <StatusText tone="good">Sentra is watching</StatusText>
         </div>
-        <dl className="mt-3 grid grid-cols-2 gap-4 text-s">
-          <div>
-            <dt className="text-muted">Main balance</dt>
-            <dd className="tabular font-bold">900.00 tUSD</dd>
-          </div>
-          <div>
-            <dt className="flex items-center gap-1 text-muted">
-              <Lock size={12} aria-hidden /> Safe balance
-            </dt>
-            <dd className="tabular font-bold">350.00 tUSD</dd>
-          </div>
-        </dl>
-        <div className="mt-6 flex items-center justify-between gap-3 rounded-sm bg-paper px-4 py-3">
-          <span className="text-s">
-            <span className="block font-bold">Harbor Lend</span>
-            <span className="text-muted">If it pauses withdrawals</span>
-          </span>
-          <StatusText tone="good">Watching</StatusText>
+
+        <ol className="mt-6 grid">
+          <Stop icon={<Lock size={17} strokeWidth={2.4} />} label="Protected balance">
+            <span className="display tabular block text-xl leading-none">
+              1,250.00 <span className="text-l text-muted">tUSD</span>
+            </span>
+          </Stop>
+          <Stop icon={<Eye size={17} strokeWidth={2.4} />} label="Watching for">
+            <span className="flex flex-wrap items-center gap-x-2 font-bold">
+              Harbor Lend <span className="font-normal text-muted">pauses withdrawals</span>
+            </span>
+          </Stop>
+          <Stop icon={<ArrowDown size={17} strokeWidth={2.4} />} label="Then Sentra will" last>
+            <span className="block font-bold">Move your protected funds to your safe balance</span>
+          </Stop>
+        </ol>
+
+        <div className="mt-2 flex items-start gap-3 rounded-sm bg-greenwash px-4 py-3.5">
+          <Siren size={18} aria-hidden className="mt-0.5 shrink-0 text-green" />
+          <p className="text-s">
+            <span className="block font-bold text-green">When it happened in testing</span>
+            <span className="text-muted">The funds were in the safe balance 1 to 2 seconds after the warning, on the networks&apos; own clocks.</span>
+          </p>
         </div>
       </div>
-      <div className="absolute bottom-0 left-4 right-4 flex items-start gap-3 rounded-md bg-forest px-4 py-4 text-card sm:left-auto sm:right-[-1.25rem] sm:w-[21rem]">
-        <span aria-hidden className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-card text-forest">
-          <Check size={12} strokeWidth={3} />
-        </span>
-        <p className="text-s">
-          <span className="block font-bold">Your funds were moved successfully</span>
-          <span className="opacity-90">Harbor Lend paused withdrawals. 900.00 tUSD went to your safe balance 2 seconds after the warning.</span>
-        </p>
-      </div>
+      <p className="mt-3 text-right text-s text-subtle">Example with test tokens</p>
     </figure>
+  );
+}
+
+function Stop({ icon, label, children, last = false }: { icon: ReactNode; label: string; children: ReactNode; last?: boolean }) {
+  return (
+    <li className="grid grid-cols-[2.25rem_1fr] gap-4">
+      <span className="relative flex justify-center">
+        <span aria-hidden className={`relative z-10 flex h-9 w-9 items-center justify-center rounded-full ${last ? "bg-slate text-lime" : "bg-lime text-night"}`}>
+          {icon}
+        </span>
+        {!last && <span aria-hidden className="absolute bottom-0 top-9 w-1 rounded-full bg-lime/70" />}
+      </span>
+      <span className={`min-w-0 pt-1.5 ${last ? "pb-5" : "pb-7"}`}>
+        <span className="block text-s text-muted">{label}</span>
+        <span className="mt-1.5 block">{children}</span>
+      </span>
+    </li>
   );
 }

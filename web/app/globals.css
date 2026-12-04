@@ -1,35 +1,48 @@
 @import "tailwindcss";
-@import "@fontsource/onest/latin-400.css";
-@import "@fontsource/onest/latin-700.css";
-@import "@fontsource/newsreader/latin-400.css";
+@import "@fontsource/manrope/latin-400.css";
+@import "@fontsource/manrope/latin-700.css";
 
 /*
-  Sentra design tokens
+  Sentra design system: midnight and electric lime.
 
-  Colour has a job, not a mood:
-    Neutrals  paper (page), card (raised surface), sand (quiet fill), muted (secondary text), ink (text)
-    Green     leaf (soft "protected" tint), forest (actions, and anything that means protected)
-    Clay      blush (soft "needs you" tint), clay (attention)
-  Green only appears where something is protected or is the thing to do next. Clay only appears
-  where something needs the person. Everything else is neutral.
+  Surfaces, darkest to lightest:
+    night  #101827  the page
+    navy   #172338  sections and raised panels
+    slate  #202F45  fills inside a panel: inputs, quiet buttons, options
 
-  Contrast: ink and muted pass WCAG AA on paper, card, sand, leaf and blush. Card text on forest
-  passes AA. Clay passes AA as text on paper, card and blush.
+  Text:   fg #F5F7F2 (primary), muted #A5B1C2 (secondary), subtle #748297 (only large or non-essential text)
 
-  Type: Newsreader (regular) for headings and headline money, Onest (regular, bold) for everything
-  else. Four sizes: s, m, l, xl. No motion.
+  Meaning (always paired with a word and an icon, never colour alone):
+    lime   #C7F36B  active protection, the main action, the figure that matters
+    green  #75D99A  protection carried out, success
+    amber  #F4BD62  pending, waiting, needs a look
+    coral  #FF737A  failed, critical, errors
+  The *wash colours are the same hues mixed into navy, for tinted panels.
+
+  Lime is rare on purpose: the navy carries the weight.
+  Contrast: fg and muted pass WCAG AA on night, navy and slate; night text passes AA on lime, green,
+  amber and coral.
+
+  Type: Manrope, regular and bold only. Four sizes: s, m, l, xl.
+  Motion: short colour and opacity changes only, and none for people who ask for reduced motion.
 */
 @theme {
   --color-*: initial;
-  --color-paper: #f6f3ed;
-  --color-card: #fffdf9;
-  --color-sand: #e9e4da;
-  --color-muted: #5d605a;
-  --color-ink: #1d211f;
-  --color-leaf: #dfeadf;
-  --color-forest: #1f4a37;
-  --color-blush: #f5e3da;
-  --color-clay: #a4401f;
+  --color-night: #101827;
+  --color-navy: #172338;
+  --color-slate: #202f45;
+  --color-line: #2b3c56;
+  --color-fg: #f5f7f2;
+  --color-muted: #a5b1c2;
+  --color-subtle: #748297;
+  --color-lime: #c7f36b;
+  --color-limewash: #283b2f;
+  --color-green: #75d99a;
+  --color-greenwash: #1f3b39;
+  --color-amber: #f4bd62;
+  --color-amberwash: #36332f;
+  --color-coral: #ff737a;
+  --color-coralwash: #3a2a37;
   --color-transparent: transparent;
   --color-current: currentColor;
 
@@ -37,33 +50,58 @@
   --text-s: 0.875rem;
   --text-s--line-height: 1.45;
   --text-m: 1rem;
-  --text-m--line-height: 1.55;
+  --text-m--line-height: 1.6;
   --text-l: 1.375rem;
   --text-l--line-height: 1.25;
-  --text-xl: clamp(2.25rem, 4.6vw, 3.5rem);
-  --text-xl--line-height: 1.05;
+  --text-xl: clamp(2.25rem, 5vw, 3.75rem);
+  --text-xl--line-height: 1.02;
 
   --font-weight-*: initial;
   --font-weight-normal: 400;
   --font-weight-bold: 700;
 
-  --font-sans: "Onest", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Newsreader", ui-serif, Georgia, serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
 
   --radius-*: initial;
   --radius-sm: 8px;
-  --radius-md: 12px;
+  --radius-md: 14px;
   --radius-full: 9999px;
 
   --shadow-*: initial;
+  --shadow-lift: 0 24px 60px -24px rgb(0 0 0 / 0.55);
+
+  --animate-arrive: arrive 240ms ease-out both;
+  --animate-settle: settle 420ms ease-out both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A single soft ring when a state is reached, such as protection turning on. Plays once. */
+@keyframes settle {
+  from {
+    box-shadow: 0 0 0 0 rgb(199 243 107 / 0.45);
+  }
+  to {
+    box-shadow: 0 0 0 10px rgb(199 243 107 / 0);
+  }
 }
 
 @layer base {
   html {
-    background: var(--color-paper);
-    color: var(--color-ink);
+    background: var(--color-night);
+    color: var(--color-fg);
     font-family: var(--font-sans);
     font-size: 100%;
+    color-scheme: dark;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -72,24 +110,35 @@
     line-height: var(--text-m--line-height);
     font-weight: 400;
   }
-  /* No motion anywhere: feedback is immediate. */
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-    animation: none !important;
-    scroll-behavior: auto !important;
+  a,
+  button,
+  summary,
+  label,
+  input,
+  select {
+    transition-property: color, background-color, opacity, outline-color;
+    transition-duration: 140ms;
+    transition-timing-function: ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
   }
   :focus-visible {
-    outline: 2px solid var(--color-forest);
+    outline: 2px solid var(--color-lime);
     outline-offset: 3px;
   }
-  .on-forest :focus-visible {
-    outline-color: var(--color-card);
+  .on-lime :focus-visible {
+    outline-color: var(--color-night);
   }
   ::selection {
-    background: var(--color-leaf);
-    color: var(--color-ink);
+    background: var(--color-lime);
+    color: var(--color-night);
   }
   input,
   select,
@@ -105,17 +154,16 @@
 }
 
 @layer components {
-  /* Headings and headline money share the display face. */
+  /* Headings and headline money. */
   .display {
-    font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    font-weight: 700;
+    letter-spacing: -0.035em;
     font-variant-numeric: lining-nums;
   }
   .tabular {
     font-variant-numeric: lining-nums tabular-nums;
   }
-  /* Small label above a figure or group. */
+  /* Label above a figure or group. Sentence case, never tiny. */
   .eyebrow {
     font-size: var(--text-s);
     line-height: var(--text-s--line-height);

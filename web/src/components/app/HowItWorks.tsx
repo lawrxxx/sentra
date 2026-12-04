@@ -6,7 +6,7 @@ import { ProtectionFlow } from "./RuleSummary";
 /** The shape of a protection, explained with an example. */
 export function HowItWorks({ withAction = false }: { withAction?: boolean }) {
   return (
-    <section aria-labelledby="how" className="rounded-md bg-card px-5 py-6 sm:px-6">
+    <section aria-labelledby="how" className="rounded-md bg-navy px-5 py-6 sm:px-6">
       <h2 id="how" className="display text-l">
         How a protection works
       </h2>

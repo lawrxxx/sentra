@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 function Slot({ value, placeholder, muted }: { value?: ReactNode; placeholder: string; muted: boolean }) {
   if (value) {
-    return <strong className={`font-bold ${muted ? "" : "text-forest"}`}>{value}</strong>;
+    return <strong className={`font-bold ${muted ? "" : "text-lime"}`}>{value}</strong>;
   }
   return <span className="text-muted underline decoration-dotted decoration-2 underline-offset-4">{placeholder}</span>;
 }

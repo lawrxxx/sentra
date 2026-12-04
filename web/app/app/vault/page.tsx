@@ -41,8 +41,8 @@ function Preview() {
 
 function BalanceExplainer({ icon: Icon, title, body, safe }: { icon: typeof Lock; title: string; body: string; safe?: boolean }) {
   return (
-    <div className={`rounded-md px-5 py-5 ${safe ? "bg-leaf" : "bg-card"}`}>
-      <Icon size={18} aria-hidden className={safe ? "text-forest" : "text-muted"} />
+    <div className={`rounded-md px-5 py-5 ${safe ? "bg-limewash" : "bg-navy"}`}>
+      <Icon size={18} aria-hidden className={safe ? "text-lime" : "text-muted"} />
       <p className="mt-3 font-bold">{title}</p>
       <p className="mt-1 text-s text-muted">{body}</p>
     </div>
@@ -89,7 +89,7 @@ function Vault() {
         </section>
 
       <aside id="money-action" className="scroll-mt-20 lg:sticky lg:top-10 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        <div className="rounded-md bg-card p-5 sm:p-6">
+        <div className="rounded-md bg-navy p-5 sm:p-6">
           <h2 className="display text-l">
             {MONEY_COPY[action].title} <span className="text-muted">{b.token.symbol}</span>
           </h2>
@@ -132,7 +132,7 @@ function Balances({ balance, covered, onAction }: { balance: TokenBalance; cover
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="flex flex-col rounded-md bg-card px-5 py-5">
+        <div className="flex flex-col rounded-md bg-navy px-5 py-5">
           <div className="flex items-center justify-between gap-3">
             <p className="font-bold">Main balance</p>
             {covered ? <StatusText tone="good">Protected</StatusText> : <StatusText tone="quiet">Not protected</StatusText>}
@@ -152,10 +152,10 @@ function Balances({ balance, covered, onAction }: { balance: TokenBalance; cover
             )}
           </div>
         </div>
-        <div className="flex flex-col rounded-md bg-leaf px-5 py-5">
+        <div className="flex flex-col rounded-md bg-limewash px-5 py-5">
           <div className="flex items-center justify-between gap-3">
             <p className="font-bold">Safe balance</p>
-            <Lock size={16} aria-hidden className="text-forest" />
+            <Lock size={16} aria-hidden className="text-lime" />
           </div>
           <p className="display tabular mt-3 text-l">
             {fmt(balance.safe)} <span className="text-s text-muted">{token.symbol}</span>
@@ -170,7 +170,7 @@ function Balances({ balance, covered, onAction }: { balance: TokenBalance; cover
       </div>
       <p className="text-s text-muted">
         In your wallet, not in Sentra:{" "}
-        <strong className="tabular text-ink">
+        <strong className="tabular text-fg">
           {fmt(balance.wallet)} {token.symbol}
         </strong>
       </p>

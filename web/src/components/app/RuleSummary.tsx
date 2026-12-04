@@ -69,11 +69,11 @@ export function ProtectionFlow({
       {cells.map(({ icon: Icon, label, value, empty, end }, i) => (
         <li
           key={label}
-          className={`relative flex items-start gap-3 rounded-sm px-3.5 py-3 ${end && value && !muted ? "bg-leaf" : "bg-paper"} ${
+          className={`relative flex items-start gap-3 rounded-sm px-3.5 py-3 ${end && value && !muted ? "bg-limewash" : "bg-night"} ${
             row ? "md:flex-col md:gap-2.5 md:px-4 md:py-4" : ""
           }`}
         >
-          <Icon size={18} aria-hidden className={`mt-0.5 shrink-0 ${value && !muted ? "text-forest" : "text-muted"}`} />
+          <Icon size={18} aria-hidden className={`mt-0.5 shrink-0 ${value && !muted ? "text-lime" : "text-muted"}`} />
           <span className="min-w-0">
             <span className="block text-s text-muted">{label}</span>
             <span className={`block ${value ? "font-bold" : "text-muted"}`}>{value ?? empty}</span>
@@ -81,7 +81,7 @@ export function ProtectionFlow({
           {row && i < cells.length - 1 && (
             <span
               aria-hidden
-              className={`absolute -right-3 top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-card text-muted md:flex`}
+              className={`absolute -right-3 top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-navy text-muted md:flex`}
             >
               <ArrowRight size={12} strokeWidth={2.5} />
             </span>

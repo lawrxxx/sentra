@@ -2,8 +2,8 @@ import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 
 /**
- * One selectable option. Options sit on the card surface; the chosen one takes the soft green
- * tint and a filled marker, so the choice reads at a glance without heavy borders.
+ * One selectable option. The chosen one takes a lime tint, a lime edge and a filled marker, so the
+ * choice reads at a glance.
  */
 export function Choice({
   name,
@@ -31,9 +31,9 @@ export function Choice({
 }) {
   return (
     <label
-      className={`flex cursor-pointer items-start gap-3.5 rounded-sm px-4 py-3.5 ${checked ? "bg-leaf" : onCard ? "bg-paper hover:bg-sand" : "bg-card hover:bg-sand"} ${
+      className={`flex cursor-pointer items-start gap-3.5 rounded-sm px-4 py-3.5 ${checked ? "bg-limewash outline-2 -outline-offset-2 outline-lime/70" : onCard ? "bg-slate/60 hover:bg-slate" : "bg-navy hover:bg-slate"} ${
         disabled ? "cursor-not-allowed opacity-60" : ""
-      } has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest`}
+      } has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-lime`}
     >
       <input
         type={type}
@@ -47,7 +47,7 @@ export function Choice({
       <span
         aria-hidden
         className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center ${type === "radio" ? "rounded-full" : "rounded-[5px]"} ${
-          checked ? "bg-forest text-card" : "outline-2 -outline-offset-2 outline-muted/50"
+          checked ? "bg-lime text-night" : "outline-2 -outline-offset-2 outline-subtle"
         }`}
       >
         {checked && <Check size={13} strokeWidth={3.25} />}

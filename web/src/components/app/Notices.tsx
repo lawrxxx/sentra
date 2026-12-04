@@ -8,7 +8,7 @@ import { networks } from "@/config/chains";
 export function ConfigNotice() {
   if (isConfigured) return null;
   return (
-    <p className="mb-6 rounded-sm bg-blush px-4 py-3 text-s">
+    <p className="mb-6 rounded-sm bg-coralwash px-4 py-3 text-s">
       <strong>Preview only.</strong> This copy of Sentra isn&apos;t linked to its contracts yet, so nothing here is real.
     </p>
   );
@@ -18,7 +18,7 @@ export function NetworkNotice() {
   const { chainId, isConnected } = useConnection();
   if (!isConnected || chainId === undefined || chainId in networks) return null;
   return (
-    <p className="mb-6 rounded-sm bg-sand px-4 py-3 text-s">
+    <p className="mb-6 rounded-sm bg-slate px-4 py-3 text-s">
       <strong>Your wallet is on a different network.</strong> That&apos;s fine. Sentra will ask your wallet to switch when
       you do something.
     </p>

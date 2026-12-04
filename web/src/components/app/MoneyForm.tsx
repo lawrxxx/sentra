@@ -105,7 +105,7 @@ export function MoneyForm({ action, balance }: { action: MoneyAction; balance: T
           error={value ? parseError : undefined}
           hint={`${formatAmount(source, token.decimals, token.precision)} ${token.symbol} available in ${sourceName}`}
           action={
-            <button type="button" className="font-bold text-forest hover:underline" onClick={() => setValue(formatUnits(source, token.decimals))}>
+            <button type="button" className="font-bold text-lime hover:underline" onClick={() => setValue(formatUnits(source, token.decimals))}>
               Use all
             </button>
           }

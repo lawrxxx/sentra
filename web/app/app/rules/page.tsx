@@ -68,7 +68,7 @@ function RuleList() {
                 <li key={rule.id.toString()}>
                   <Link
                     href={`/app/rules/${rule.id}`}
-                    className="grid gap-1 rounded-sm px-3 py-3 no-underline hover:bg-card sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4"
+                    className="grid gap-1 rounded-sm px-3 py-3 no-underline hover:bg-navy sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4"
                   >
                     <span className="min-w-0">
                       <span className="block font-bold">{parts.protocol}</span>
@@ -93,7 +93,7 @@ function RuleCard({ rule, protocols }: { rule: Rule; protocols?: ProtocolInfo[] 
   const st = RULE_STATE_COPY[ruleState(rule)];
   return (
     <li>
-      <Link href={`/app/rules/${rule.id}`} className="group block rounded-md bg-card px-4 py-5 no-underline sm:px-6">
+      <Link href={`/app/rules/${rule.id}`} className="group block rounded-md bg-navy px-4 py-5 no-underline sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 px-1">
           <div>
             <StatusText tone={st.tone}>{st.label}</StatusText>
@@ -111,7 +111,7 @@ function RuleCard({ rule, protocols }: { rule: Rule; protocols?: ProtocolInfo[] 
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 px-1 text-s">
           <span className="text-muted">{rule.expiresAt ? `Ends ${formatDate(rule.expiresAt)}` : "On until you turn it off"}</span>
-          <span className="inline-flex items-center gap-1 font-bold text-forest group-hover:underline">
+          <span className="inline-flex items-center gap-1 font-bold text-lime group-hover:underline">
             Manage <ArrowRight size={15} aria-hidden />
           </span>
         </div>

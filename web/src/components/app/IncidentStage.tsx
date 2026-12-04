@@ -5,26 +5,26 @@ import type { Tone } from "@/components/ui/Status";
 export const STAGE_COPY: Record<Stage, { label: string; tone: Tone; body: string }> = {
   detected: {
     label: "Sentra spotted a problem",
-    tone: "working",
+    tone: "triggered",
     body: "Sentra is getting ready to act on it. Your money hasn't moved yet.",
   },
   submitted: {
     label: "Sentra is on it",
-    tone: "working",
+    tone: "triggered",
     body: "Sentra has asked your vault to protect your money. Your money hasn't moved yet.",
   },
   received: {
     label: "Your vault got the request",
-    tone: "working",
+    tone: "triggered",
     body: "Your vault is about to apply your protection. Your money hasn't moved yet.",
   },
-  completed: { label: "Your funds were moved successfully", tone: "good", body: "Your vault moved your money just as you asked." },
+  completed: { label: "Your funds were moved successfully", tone: "done", body: "Your vault moved your money just as you asked." },
   failed: {
     label: "We couldn't move your funds",
     tone: "attention",
     body: "The request reached your vault but couldn't be completed. Your money stayed in your main balance.",
   },
-  recovered: { label: "You moved your funds to safety", tone: "good", body: "After the automatic move didn't work, you moved the money to your safe balance yourself." },
+  recovered: { label: "You moved your funds to safety", tone: "done", body: "After the automatic move didn't work, you moved the money to your safe balance yourself." },
   skipped: { label: "This protection didn't apply", tone: "quiet", body: "Your vault got the request, but your protection didn't cover this one." },
   missed: {
     label: "Protection didn't arrive in time",

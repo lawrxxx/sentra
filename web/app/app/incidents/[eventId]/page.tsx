@@ -188,7 +188,7 @@ function IncidentDetail() {
     },
   ];
 
-  const heroTone = inc.stage === "completed" || inc.stage === "recovered" ? "bg-leaf" : NEEDS_ATTENTION.includes(inc.stage) ? "bg-blush" : "bg-card";
+  const heroTone = inc.stage === "completed" || inc.stage === "recovered" ? "bg-limewash" : NEEDS_ATTENTION.includes(inc.stage) ? "bg-coralwash" : "bg-navy";
 
   return (
     <>
@@ -215,10 +215,10 @@ function IncidentDetail() {
             <SectionHeading id="steps" title="What happened, step by step" />
             <ol className="grid gap-1 sm:grid-cols-2">
               {steps.map((s, i) => (
-                <li key={s.title} className={`grid grid-cols-[2rem_1fr] gap-3 rounded-sm px-3.5 py-4 sm:grid-cols-[2rem_1fr] ${s.done ? "bg-card" : "bg-paper"}`}>
+                <li key={s.title} className={`grid grid-cols-[2rem_1fr] gap-3 rounded-sm px-3.5 py-4 sm:grid-cols-[2rem_1fr] ${s.done ? "bg-navy" : "bg-night"}`}>
                   <span
                     aria-hidden
-                    className={`flex h-8 w-8 items-center justify-center rounded-full text-s font-bold ${s.done ? "bg-forest text-card" : "bg-sand text-muted"}`}
+                    className={`flex h-8 w-8 items-center justify-center rounded-full text-s font-bold ${s.done ? "bg-lime text-night" : "bg-slate text-muted"}`}
                   >
                     {s.done ? <Check size={16} strokeWidth={3} /> : i + 1}
                   </span>
@@ -243,7 +243,7 @@ function IncidentDetail() {
         </div>
 
         <div className="grid content-start gap-4 lg:sticky lg:top-10">
-          <section aria-labelledby="where" className="rounded-md bg-card px-5 py-5 sm:px-6">
+          <section aria-labelledby="where" className="rounded-md bg-navy px-5 py-5 sm:px-6">
             <h2 id="where" className="display text-l">
               Where your money is now
             </h2>
@@ -260,7 +260,7 @@ function IncidentDetail() {
               <TextLink href="/app/vault">See your money</TextLink>
             </p>
           </section>
-          <details className="rounded-md bg-card px-5 py-4 text-s sm:px-6">
+          <details className="rounded-md bg-navy px-5 py-4 text-s sm:px-6">
             <summary className="cursor-pointer font-bold">Details for the curious</summary>
             <dl className="mt-4 grid gap-3">
               {inc.execution && <Tech label="Time to act">{formatDuration(inc.execution.latency)} from the warning to your money moving</Tech>}
@@ -313,13 +313,13 @@ function Speed({ inc }: { inc: Incident }) {
     { label: "Your vault acted", where: networks[vaultChain.id].name, value: later(acted) },
   ];
   return (
-    <section aria-labelledby="speed" className="rounded-md bg-card px-5 py-5 sm:px-6">
+    <section aria-labelledby="speed" className="rounded-md bg-navy px-5 py-5 sm:px-6">
       <SectionHeading id="speed" title="How fast it was" />
       <p className="display tabular text-xl">{secs(total)}</p>
       <p className="mt-1 text-s text-muted">from the warning to your vault acting, with nobody needing to be awake.</p>
       <ol className="mt-5 grid gap-1 sm:grid-cols-3">
         {hops.map((h) => (
-          <li key={h.label} className="rounded-sm bg-paper px-3.5 py-3">
+          <li key={h.label} className="rounded-sm bg-night px-3.5 py-3">
             <p className="font-bold">{h.label}</p>
             <p className="tabular text-s">{h.value}</p>
             <p className="text-s text-muted">{h.where}</p>
@@ -358,8 +358,8 @@ function Recovery({ inc }: { inc: Incident }) {
   const amount = `${formatAmount(inc.rule.protectedAmount, token.decimals, token.precision)} ${token.symbol}`;
 
   const panel = (title: string, body: string, onClick: () => void, disabled: boolean, done: string) => (
-    <section aria-label="What you can do" className="rounded-md bg-blush px-5 py-5 sm:px-6">
-      <p className="flex items-center gap-2.5 font-bold text-clay">
+    <section aria-label="What you can do" className="rounded-md bg-coralwash px-5 py-5 sm:px-6">
+      <p className="flex items-center gap-2.5 font-bold text-coral">
         <StatusIcon tone="attention" /> {title}
       </p>
       <p className="mt-2 max-w-2xl text-s">{body}</p>

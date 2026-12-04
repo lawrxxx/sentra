@@ -33,8 +33,8 @@ export function Field({
         {action && <span className="text-s">{action}</span>}
       </div>
       <div
-        className={`mt-1.5 flex items-center rounded-sm bg-sand focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-forest ${
-          error ? "outline-2 outline-clay" : ""
+        className={`mt-1.5 flex items-center rounded-sm bg-slate focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-lime ${
+          error ? "outline-2 outline-coral" : ""
         }`}
       >
         <input
@@ -51,7 +51,7 @@ export function Field({
         )}
       </div>
       {error ? (
-        <p id={noteId} role="alert" className="mt-1.5 text-s font-bold text-clay">
+        <p id={noteId} role="alert" className="mt-1.5 text-s font-bold text-coral">
           {error}
         </p>
       ) : (

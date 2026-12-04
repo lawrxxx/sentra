@@ -176,20 +176,20 @@ function Wizard() {
       {/* Progress */}
       <div className="flex items-center gap-3">
         {step > 0 ? (
-          <button onClick={() => setStep((s) => s - 1)} disabled={tx.busy} className="-ml-2 rounded-sm p-2 text-muted hover:bg-sand hover:text-ink" aria-label="Go back a step">
+          <button onClick={() => setStep((s) => s - 1)} disabled={tx.busy} className="-ml-2 rounded-sm p-2 text-muted hover:bg-slate hover:text-fg" aria-label="Go back a step">
             <ArrowLeft size={20} aria-hidden />
           </button>
         ) : (
-          <Link href="/app/rules" className="-ml-2 rounded-sm p-2 text-muted hover:bg-sand hover:text-ink" aria-label="Leave setup">
+          <Link href="/app/rules" className="-ml-2 rounded-sm p-2 text-muted hover:bg-slate hover:text-fg" aria-label="Leave setup">
             <ArrowLeft size={20} aria-hidden />
           </Link>
         )}
         <ol className="flex flex-1 gap-1.5" aria-label="Progress">
           {STEPS.map((s, i) => (
             <li key={s.short} className="flex-1" aria-current={i === step ? "step" : undefined}>
-              <span aria-hidden className={`block h-1 rounded-full ${i <= step ? "bg-forest" : "bg-sand"}`} />
-              <span className={`mt-2 hidden text-s md:block ${i === step ? "font-bold text-ink" : "text-muted"}`}>
-                {i < step && <Check size={13} strokeWidth={3} aria-hidden className="mr-1 inline text-forest" />}
+              <span aria-hidden className={`block h-1 rounded-full ${i <= step ? "bg-lime" : "bg-slate"}`} />
+              <span className={`mt-2 hidden text-s md:block ${i === step ? "font-bold text-fg" : "text-muted"}`}>
+                {i < step && <Check size={13} strokeWidth={3} aria-hidden className="mr-1 inline text-lime" />}
                 {s.short}
               </span>
               <span className="sr-only">
@@ -210,7 +210,7 @@ function Wizard() {
 
           {/* On phones the preview sits just under the question; on desktop it's on the right. */}
           {step < 4 && (
-            <div className="mt-4 rounded-sm bg-card px-4 py-3 text-s lg:hidden">
+            <div className="mt-4 rounded-sm bg-navy px-4 py-3 text-s lg:hidden">
               <span className="eyebrow block">So far</span>
               <RuleSentence protocol={flow.protocol} trigger={flow.trigger} share={flow.share} token={flow.token} destination={step >= 3 ? destWords : undefined} />
             </div>
@@ -351,7 +351,7 @@ function Wizard() {
 
             {review && (
               <div className="grid gap-8">
-                <div className="rounded-md bg-card px-4 py-5 sm:px-6">
+                <div className="rounded-md bg-navy px-4 py-5 sm:px-6">
                   <ProtectionFlow layout="grid" parts={flow} />
                   <dl className="mt-5 grid gap-4 px-1 sm:grid-cols-3">
                     <ReviewFact label="If it happened now">
@@ -398,23 +398,23 @@ function Wizard() {
         {/* Right column: the live preview while choosing, the confirm panel on review. */}
         <aside className={`lg:sticky lg:top-10 lg:self-start ${review ? "" : "hidden lg:block"}`}>
           {review ? (
-            <div className="rounded-md bg-forest px-5 py-6 text-card on-forest sm:px-6">
+            <div className="rounded-md bg-lime px-5 py-6 text-night on-lime sm:px-6">
               <p className="text-s opacity-80">Ready when you are</p>
               <p className="display mt-1 text-l">Turn on protection for {token.token.symbol}</p>
               <p className="mt-2 text-s opacity-90">Your wallet will ask you to approve this. It costs a tiny network fee in test ETH.</p>
               <button
                 onClick={activate}
                 disabled={tx.busy}
-                className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-sm bg-card px-5 font-bold text-ink hover:bg-leaf disabled:cursor-not-allowed disabled:opacity-70"
+                className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-sm bg-navy px-5 font-bold text-fg hover:bg-limewash disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {tx.busy ? "Waiting for your wallet…" : "Turn on protection"}
               </button>
-              <div className="text-ink">
+              <div className="text-fg">
                 <TxStatus phase={tx.phase} hash={tx.hash} error={tx.error} chainId={vaultChain.id} successText="Saved. Getting Sentra ready to watch…" />
               </div>
             </div>
           ) : (
-            <div className="rounded-md bg-card px-5 py-5">
+            <div className="rounded-md bg-navy px-5 py-5">
               <p className="eyebrow">Your protection so far</p>
               <div className="mt-3">
                 <ProtectionFlow parts={flow} stacked />
@@ -432,7 +432,7 @@ function Group({ legend, note, children }: { legend: string; note?: string; chil
     <fieldset className="grid gap-1.5">
       <legend className="mb-2 font-bold">{legend}</legend>
       {children}
-      {note && <p className="mt-1 text-s font-bold text-clay">{note}</p>}
+      {note && <p className="mt-1 text-s font-bold text-coral">{note}</p>}
     </fieldset>
   );
 }
@@ -464,7 +464,7 @@ function Activated({ ruleId }: { ruleId: bigint }) {
       </p>
       {!ready && <p className="mt-1 text-s text-muted">You can leave this page. It updates on its own.</p>}
       {rule.data && (
-        <div className="mt-8 rounded-md bg-card px-4 py-5 sm:px-6">
+        <div className="mt-8 rounded-md bg-navy px-4 py-5 sm:px-6">
           <ProtectionFlow parts={ruleParts(rule.data, protocols.data)} />
         </div>
       )}

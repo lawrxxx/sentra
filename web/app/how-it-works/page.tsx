@@ -28,8 +28,8 @@ export default function HowItWorks() {
           <h2 className="display text-l">Getting set up</h2>
           <ol className="mt-6 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-5">
             {steps.map((s, i) => (
-              <li key={s.title} className="rounded-md bg-card px-5 py-5">
-                <span aria-hidden className="tabular text-s font-bold text-forest">
+              <li key={s.title} className="rounded-md bg-navy px-5 py-5">
+                <span aria-hidden className="tabular text-s font-bold text-lime">
                   Step {i + 1}
                 </span>
                 <h3 className="mt-2 font-bold">{s.title}</h3>
@@ -59,7 +59,7 @@ export default function HowItWorks() {
               ],
             ].map(([title, body], i) => (
               <li key={title} className="grid grid-cols-[2rem_1fr] gap-3">
-                <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full bg-sand text-s font-bold">
+                <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full bg-slate text-s font-bold">
                   {i + 1}
                 </span>
                 <div>

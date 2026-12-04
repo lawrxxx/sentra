@@ -43,8 +43,8 @@ export default function TestnetPage() {
         preview={
           <ol className="grid gap-1">
             {STEP_TITLES.map((t, i) => (
-              <li key={t} className="flex items-center gap-3.5 rounded-sm bg-card px-4 py-3.5">
-                <span aria-hidden className="flex h-7 w-7 items-center justify-center rounded-full bg-sand text-s font-bold text-muted">
+              <li key={t} className="flex items-center gap-3.5 rounded-sm bg-navy px-4 py-3.5">
+                <span aria-hidden className="flex h-7 w-7 items-center justify-center rounded-full bg-slate text-s font-bold text-muted">
                   {i + 1}
                 </span>
                 <span className="text-muted">{t}</span>
@@ -103,17 +103,17 @@ function Guide() {
         {STEP_TITLES.map((title, i) => {
           const expanded = shown === i;
           return (
-            <li key={title} className={`rounded-md ${expanded ? "bg-card" : ""}`}>
+            <li key={title} className={`rounded-md ${expanded ? "bg-navy" : ""}`}>
               <h2>
                 <button
                   onClick={() => setOpen(expanded ? -1 : i)}
                   aria-expanded={expanded}
-                  className={`flex w-full items-center gap-3.5 rounded-md px-4 py-3.5 text-left ${expanded ? "" : "bg-card hover:bg-sand"}`}
+                  className={`flex w-full items-center gap-3.5 rounded-md px-4 py-3.5 text-left ${expanded ? "" : "bg-navy hover:bg-slate"}`}
                 >
                   <span
                     aria-hidden
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-s font-bold ${
-                      done[i] ? "bg-forest text-card" : i === current ? "bg-ink text-card" : "bg-sand text-muted"
+                      done[i] ? "bg-lime text-night" : i === current ? "bg-fg text-night" : "bg-slate text-muted"
                     }`}
                   >
                     {done[i] ? <Check size={15} strokeWidth={3} /> : i + 1}
@@ -133,14 +133,14 @@ function Guide() {
       </ol>
 
       <aside className="grid content-start gap-4 lg:sticky lg:top-10">
-        <div className="rounded-md bg-card px-5 py-5">
+        <div className="rounded-md bg-navy px-5 py-5">
           <p className="eyebrow">Your progress</p>
           <p className="display mt-1 text-l">
             {completed} of {STEP_TITLES.length} done
           </p>
           <div aria-hidden className="mt-3 flex gap-1">
             {done.map((d, i) => (
-              <span key={i} className={`block h-1.5 flex-1 rounded-full ${d ? "bg-forest" : "bg-sand"}`} />
+              <span key={i} className={`block h-1.5 flex-1 rounded-full ${d ? "bg-lime" : "bg-slate"}`} />
             ))}
           </div>
           <p className="mt-3 text-s text-muted">Steps tick themselves off as Sentra sees them happen on the network.</p>
@@ -176,7 +176,7 @@ function GasStep({ base, uni }: { base?: bigint; uni?: bigint }) {
           { chain: vaultChain.id, value: base, use: "For adding money and protection" },
           { chain: originChain.id, value: uni, use: "For causing test problems" },
         ].map((x) => (
-          <div key={x.chain} className="rounded-sm bg-paper px-4 py-3">
+          <div key={x.chain} className="rounded-sm bg-night px-4 py-3">
             <dt className="text-s font-bold">{networks[x.chain].name}</dt>
             <dd className="tabular mt-0.5 font-bold">{x.value === undefined ? "Checking…" : `${formatAmount(x.value, 18, 4)} ETH`}</dd>
             <dd className="text-s text-muted">{x.use}</dd>
@@ -206,7 +206,7 @@ function Faucet({ balance }: { balance: TokenBalance }) {
   const tx = useTx();
   const waiting = balance.nextClaimAt > Date.now() / 1000;
   return (
-    <div className="rounded-sm bg-paper px-4 py-4">
+    <div className="rounded-sm bg-night px-4 py-4">
       <p className="font-bold">{balance.token.symbol}</p>
       <p className="text-s text-muted">
         {formatAmount(balance.wallet, balance.token.decimals, balance.token.precision)} in your wallet
@@ -386,7 +386,7 @@ function BehindTheScenes() {
     { label: "Your vault", chain: vaultChain.id, address: env.vault },
   ];
   return (
-    <details className="rounded-md bg-card px-5 py-4 text-s">
+    <details className="rounded-md bg-navy px-5 py-4 text-s">
       <summary className="cursor-pointer font-bold">Behind the scenes</summary>
       <dl className="mt-3 grid gap-3">
         {rows.map((r) => (

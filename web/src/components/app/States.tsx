@@ -25,7 +25,7 @@ export function PageHeader({
   return (
     <header className="mb-8 lg:mb-10">
       {back && (
-        <Link href={back.href} className="mb-4 inline-flex items-center gap-1.5 text-s font-bold text-muted no-underline hover:text-ink">
+        <Link href={back.href} className="mb-4 inline-flex items-center gap-1.5 text-s font-bold text-muted no-underline hover:text-fg">
           <ArrowLeft size={16} aria-hidden /> {back.label}
         </Link>
       )}
@@ -54,7 +54,7 @@ export function SectionHeading({ title, action, id }: { title: string; action?: 
 
 export function TextLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="text-s font-bold text-forest no-underline hover:underline">
+    <Link href={href} className="text-s font-bold text-lime no-underline hover:underline">
       {children}
     </Link>
   );
@@ -63,7 +63,7 @@ export function TextLink({ href, children }: { href: string; children: ReactNode
 /** For empty lists: a plain explanation and, if there is one, the next thing to do. */
 export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-md bg-card px-5 py-6 sm:px-6">
+    <div className="rounded-md bg-navy px-5 py-6 sm:px-6">
       <p className="font-bold">{title}</p>
       {children && <div className="mt-1 max-w-xl text-muted">{children}</div>}
       {action && <div className="mt-4 flex flex-wrap gap-2">{action}</div>}
@@ -78,7 +78,7 @@ export function Loading({ what = "Getting the latest from the network", rows = 3
       <p className="text-s text-muted">{what}…</p>
       <div aria-hidden className="mt-3 grid gap-2">
         {Array.from({ length: rows }, (_, i) => (
-          <div key={i} className={`h-12 rounded-sm bg-sand ${i === rows - 1 ? "w-2/3" : ""}`} />
+          <div key={i} className={`h-12 rounded-sm bg-slate ${i === rows - 1 ? "w-2/3" : ""}`} />
         ))}
       </div>
     </div>
@@ -87,7 +87,7 @@ export function Loading({ what = "Getting the latest from the network", rows = 3
 
 export function LoadError({ error }: { error: unknown }) {
   return (
-    <div role="alert" className="rounded-md bg-blush px-5 py-5">
+    <div role="alert" className="rounded-md bg-coralwash px-5 py-5">
       <p className="font-bold">We couldn&apos;t load this right now.</p>
       <p className="mt-1">{errorMessage(error)}</p>
       <p className="mt-1 text-s text-muted">This usually sorts itself out. Sentra keeps trying in the background.</p>
@@ -113,7 +113,7 @@ export function WalletGate({ children, preview, unlocks }: { children: ReactNode
   return (
     <div className="grid gap-8">
       {gate === "unconfigured" ? (
-        <div className="rounded-md bg-card px-5 py-5 sm:px-6">
+        <div className="rounded-md bg-navy px-5 py-5 sm:px-6">
           <p className="font-bold">Sentra isn&apos;t switched on here yet.</p>
           <p className="mt-1 text-muted">This copy hasn&apos;t been linked to its contracts, so there&apos;s nothing to show.</p>
         </div>
@@ -128,7 +128,7 @@ export function WalletGate({ children, preview, unlocks }: { children: ReactNode
 /** One compact, consistent prompt to connect, used on every page. */
 export function ConnectPrompt({ children }: { children: ReactNode }) {
   return (
-    <section aria-label="Connect your wallet" className="flex flex-col gap-4 rounded-md bg-card px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <section aria-label="Connect your wallet" className="flex flex-col gap-4 rounded-md bg-navy px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
       <div className="max-w-xl">
         <p className="font-bold">{children}</p>
         <p className="mt-1 flex items-center gap-2 text-s text-muted">
